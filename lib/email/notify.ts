@@ -7,13 +7,16 @@ import { User } from "@/models/User";
 import type { PlanId } from "@/lib/plans";
 import { sendEmail, type SendResult } from "./send";
 import { elog, errText } from "./log";
-import { EMAIL_CONTACT_FROM, SUPPORT_INBOX } from "./config";
+import { EMAIL_CONTACT_FROM, SUPPORT_INBOX, POSTAL_ADDRESS } from "./config";
+import { unsubscribeApiUrl, unsubscribeConfigured, unsubscribePageUrl } from "./suppress";
 import { welcomeEmail } from "./templates/welcome";
 import { receiptEmail } from "./templates/receipt";
 import { paymentFailedEmail } from "./templates/paymentFailed";
 import { trialStartedEmail } from "./templates/trialStarted";
 import { passEndingEmail } from "./templates/passEnding";
 import { trialEndingEmail } from "./templates/trialEnding";
+import { nudgeFirstEmail } from "./templates/nudgeFirst";
+import { nudgeBackEmail } from "./templates/nudgeBack";
 import { contactEmail, opsAlertEmail } from "./templates/internal";
 
 type Recipient = { email?: string | null; fullName?: string | null };
@@ -87,6 +90,48 @@ export function sendTrialEndingEmail(o: {
     render: () => trialEndingEmail(o),
   });
 }
+
+// ---- Marketing: needs a postal address and an unsubscribe secret, and honours unsubscribes (see sendEmail) ----
+
+function marketingReady(type: string, userId: string): boolean {
+  if (!POSTAL_ADDRESS) {
+    elog("warn", "skipped: marketing email needs EMAIL_POSTAL_ADDRESS (CAN-SPAM) and it is not set", { type, userId });
+    return false;
+  }
+  if (!unsubscribeConfigured()) {
+    elog("warn", "skipped: marketing email needs UNSUBSCRIBE_SECRET (or CRON_SECRET) for the unsubscribe link and it is not set", { type, userId });
+    return false;
+  }
+  return true;
+}
+
+type MarketingTarget = { clerkId: string; email?: string | null; fullName?: string | null };
+
+async function sendMarketing(
+  type: "nudge_first" | "nudge_back",
+  u: MarketingTarget,
+  template: typeof nudgeFirstEmail,
+): Promise<SendResult> {
+  if (!marketingReady(type, u.clerkId)) return { status: "skipped", reason: "marketing-not-ready" };
+  const email = u.email ?? "";
+  return sendEmail({
+    type, userId: u.clerkId, refId: "once", to: email, category: "marketing",
+    // One-click unsubscribe, so mail clients can show their own "Unsubscribe" button (and spam filters trust us more)
+    headers: email
+      ? {
+          "List-Unsubscribe": `<${unsubscribeApiUrl(email)}>, <mailto:${SUPPORT_INBOX}?subject=unsubscribe>`,
+          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        }
+      : undefined,
+    render: () => template({ fullName: u.fullName, unsubscribeUrl: unsubscribePageUrl(email) }),
+  });
+}
+
+/** Once per user, a few days after sign-up, if they have not started an interview. */
+export const sendFirstInterviewNudge = (u: MarketingTarget) => sendMarketing("nudge_first", u, nudgeFirstEmail);
+
+/** Once per user, if they practised before but have gone quiet. */
+export const sendComeBackNudge = (u: MarketingTarget) => sendMarketing("nudge_back", u, nudgeBackEmail);
 
 /** A visitor's message to support. Reply-To is the visitor, so answering the email answers them. */
 export function sendContactEmail(m: { name: string; email: string; message: string }): Promise<SendResult> {

@@ -5,8 +5,10 @@
 import { connectToDB } from "@/lib/mongodb";
 import { User } from "@/models/User";
 import { EmailLog, type EmailType } from "@/models/EmailLog";
+import InterviewSession from "@/models/InterviewSession";
 import type { PlanId } from "@/lib/plans";
-import { sendPassEndingEmail, sendTrialEndingEmail } from "./notify";
+import { sendPassEndingEmail, sendTrialEndingEmail, sendFirstInterviewNudge, sendComeBackNudge } from "./notify";
+import { marketingBlockedSet } from "./suppress";
 import { elog, errText } from "./log";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -17,7 +19,7 @@ const BATCH_LIMIT = 100;
 
 type Candidate = { clerkId: string; email?: string; fullName?: string; plan: PlanId; planRenewsAt: Date };
 export type TypeSummary = { due: number; sent: number; skipped: number; failed: number; alreadySent: number };
-export type ScheduledSummary = Record<"pass_ending" | "trial_ending", TypeSummary>;
+export type ScheduledSummary = Record<"pass_ending" | "trial_ending" | "nudge_first" | "nudge_back", TypeSummary>;
 
 const refOf = (d: Date) => d.toISOString().slice(0, 10);
 const empty = (): TypeSummary => ({ due: 0, sent: 0, skipped: 0, failed: 0, alreadySent: 0 });
@@ -53,7 +55,7 @@ async function findEnding(kind: "pass" | "trial", now: Date): Promise<Candidate[
 
 export async function runScheduledEmails(now = new Date()): Promise<ScheduledSummary> {
   const t0 = Date.now();
-  const out: ScheduledSummary = { pass_ending: empty(), trial_ending: empty() };
+  const out: ScheduledSummary = { pass_ending: empty(), trial_ending: empty(), nudge_first: empty(), nudge_back: empty() };
   elog("info", "scheduled run: starting", { at: now.toISOString() });
 
   await connectToDB();
@@ -83,6 +85,91 @@ export async function runScheduledEmails(now = new Date()): Promise<ScheduledSum
     }
   }
 
+  await runNudges(now, out);
+
   elog("info", "scheduled run: finished", { ms: Date.now() - t0, ...out });
   return out;
+}
+
+// ---- Marketing nudges ----
+// Rules: each nudge goes to a person once in their life (key refId "once"), nobody gets more than one marketing email
+// in MARKETING_GAP_DAYS, and unsubscribed / bounced addresses are filtered out before we even try.
+
+const FIRST_NUDGE_AFTER_DAYS = 2; // signed up at least this long ago ...
+const FIRST_NUDGE_UNTIL_DAYS = 7; // ... and no more than this long ago (after that it would feel random)
+const COME_BACK_AFTER_DAYS = 14;  // last interview at least this long ago ...
+const COME_BACK_UNTIL_DAYS = 45;  // ... and no more than this long ago
+const MARKETING_GAP_DAYS = 7;
+
+type Person = { clerkId: string; email?: string; fullName?: string };
+
+async function runNudges(now: Date, out: ScheduledSummary): Promise<void> {
+  const kinds = [
+    { type: "nudge_first" as const, find: findNoInterviewYet, send: sendFirstInterviewNudge },
+    { type: "nudge_back" as const, find: findWentQuiet, send: sendComeBackNudge },
+  ];
+  for (const k of kinds) {
+    const sum = out[k.type];
+    try {
+      const found = await k.find(now);
+      const todo = await onlyReachable(k.type, found, now);
+      sum.due = todo.length;
+      sum.alreadySent = found.length - todo.length; // already nudged, unsubscribed, bounced or emailed recently
+      elog("info", `scheduled run: ${k.type} candidates`, { inWindow: found.length, toSend: todo.length, batchLimit: BATCH_LIMIT });
+      for (const u of todo) {
+        const r = await k.send(u);
+        sum[r.status === "sent" ? "sent" : r.status === "failed" ? "failed" : "skipped"]++;
+      }
+    } catch (e) {
+      elog("error", `scheduled run: ${k.type} aborted`, { error: errText(e) });
+      sum.failed++;
+    }
+  }
+}
+
+/** Signed up 2 to 7 days ago and never started an interview. */
+async function findNoInterviewYet(now: Date): Promise<Person[]> {
+  const users = await User.find({
+    createdAt: { $gt: new Date(now.getTime() - FIRST_NUDGE_UNTIL_DAYS * DAY_MS), $lte: new Date(now.getTime() - FIRST_NUDGE_AFTER_DAYS * DAY_MS) },
+    email: { $exists: true, $ne: "" },
+  })
+    .sort({ createdAt: 1 })
+    .limit(BATCH_LIMIT)
+    .select("clerkId email fullName")
+    .lean<Person[]>();
+  if (!users.length) return [];
+  const started = await InterviewSession.distinct("userId", { userId: { $in: users.map((u) => u.clerkId) } });
+  const had = new Set<string>(started);
+  return users.filter((u) => !had.has(u.clerkId));
+}
+
+/** Practised before, but the last interview was 14 to 45 days ago. */
+async function findWentQuiet(now: Date): Promise<Person[]> {
+  const last = await InterviewSession.aggregate<{ _id: string }>([
+    { $group: { _id: "$userId", last: { $max: "$startTime" } } },
+    { $match: { last: { $gt: new Date(now.getTime() - COME_BACK_UNTIL_DAYS * DAY_MS), $lte: new Date(now.getTime() - COME_BACK_AFTER_DAYS * DAY_MS) } } },
+    { $sort: { last: 1 } },
+    { $limit: BATCH_LIMIT },
+  ]);
+  if (!last.length) return [];
+  return User.find({ clerkId: { $in: last.map((r) => r._id) }, email: { $exists: true, $ne: "" } })
+    .select("clerkId email fullName")
+    .lean<Person[]>();
+}
+
+/** Drops people who were already sent this nudge, are suppressed, or got any marketing email recently. */
+async function onlyReachable(type: EmailType, found: Person[], now: Date): Promise<Person[]> {
+  if (!found.length) return [];
+  const ids = found.map((u) => u.clerkId);
+  const [blocked, recent] = await Promise.all([
+    marketingBlockedSet(found.map((u) => u.email ?? "")),
+    EmailLog.find({
+      userId: { $in: ids },
+      $or: [{ type, status: { $in: ["sent", "claimed"] } }, { type: { $in: ["nudge_first", "nudge_back"] }, status: "sent", sentAt: { $gt: new Date(now.getTime() - MARKETING_GAP_DAYS * DAY_MS) } }],
+    })
+      .select("userId")
+      .lean<{ userId: string }[]>(),
+  ]);
+  const skip = new Set(recent.map((r) => r.userId));
+  return found.filter((u) => !skip.has(u.clerkId) && !blocked.has((u.email ?? "").trim().toLowerCase()));
 }

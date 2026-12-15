@@ -7,6 +7,7 @@ import { EmailLog, type EmailType } from "@/models/EmailLog";
 import { deliver, emailConfigured } from "./client";
 import { EMAIL_FROM } from "./config";
 import { elog, errText, maskEmail } from "./log";
+import { blockedReason, type EmailCategory } from "./suppress";
 import type { Rendered } from "./types";
 
 const MAX_ATTEMPTS = 3;
@@ -23,6 +24,9 @@ export type SendArgs = {
   to: string | null | undefined;
   from?: string;
   replyTo?: string;
+  headers?: Record<string, string>;
+  /** "marketing" is skipped for anyone who unsubscribed. Everything defaults to transactional. */
+  category?: EmailCategory;
   render: () => Rendered;
 };
 
@@ -51,6 +55,13 @@ export async function sendEmail(args: SendArgs): Promise<SendResult> {
     }
 
     await connectToDB();
+
+    // Never email an address that bounced or complained; marketing also respects unsubscribes
+    const blocked = await blockedReason(to, args.category ?? "transactional");
+    if (blocked) {
+      elog("info", "skipped: address is on the suppression list", { ...tag, reason: blocked, category: args.category ?? "transactional" });
+      return { status: "skipped", reason: `suppressed-${blocked}` };
+    }
 
     // Claim the key. A duplicate means it was already sent (or is being sent); a failed or abandoned one may be retried.
     const key = { userId, type, refId };
@@ -93,7 +104,7 @@ export async function sendEmail(args: SendArgs): Promise<SendResult> {
     elog("debug", "rendered", { ...tag, subject, htmlBytes: html.length, ms: Date.now() - tRender });
 
     const tSend = Date.now();
-    const result = await deliver({ from: args.from ?? EMAIL_FROM, to, subject, html, text, replyTo: args.replyTo });
+    const result = await deliver({ from: args.from ?? EMAIL_FROM, to, subject, html, text, replyTo: args.replyTo, headers: args.headers });
 
     if (result.ok) {
       await EmailLog.updateOne(key, { $set: { status: "sent", providerId: result.id, sentAt: new Date() }, $unset: { error: "" } });

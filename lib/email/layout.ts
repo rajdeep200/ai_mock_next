@@ -1,6 +1,6 @@
 // lib/email/layout.ts
 // Shared HTML shell and small helpers for every email. Inline styles and tables only: that is what mail clients support.
-import { SUPPORT_INBOX } from "./config";
+import { SUPPORT_INBOX, POSTAL_ADDRESS } from "./config";
 
 const COBALT = "#2B3AF0";
 const INK = "#16150F";
@@ -58,3 +58,10 @@ export function shell(opts: { preheader: string; heading: string; body: string; 
 </td></tr></table>
 </body></html>`;
 }
+
+/** Footer for marketing email: why they got it, a visible unsubscribe link and our postal address. */
+export const marketingFooter = (why: string, unsubscribeUrl: string) =>
+  `${esc(why)}<br><a href="${esc(unsubscribeUrl)}" style="color:${MUTED}">Unsubscribe</a><br>${esc(POSTAL_ADDRESS)}`;
+
+export const marketingFooterText = (why: string, unsubscribeUrl: string) =>
+  [why, `Unsubscribe: ${unsubscribeUrl}`, POSTAL_ADDRESS].join("\n");

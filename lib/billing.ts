@@ -4,6 +4,8 @@
 import { CASHFREE_BASE_URL, cashfreeHeaders } from "@/lib/cashfree";
 import { effectivePlanId, PASS_DAYS, PLAN_RANK } from "@/lib/plans";
 import { User } from "@/models/User";
+import { sendOpsAlert, sendPaymentFailedEmail, sendReceiptEmail } from "@/lib/email";
+import { elog } from "@/lib/email/log";
 
 export type OrderOutcome = {
   status: "paid" | "failed" | "pending";
@@ -31,9 +33,17 @@ const DEAD_ORDER = ["EXPIRED", "TERMINATED", "TERMINATION_REQUESTED"];
  * Returns false when the user couldn't be upgraded (the order stays unapplied and is retried next time).
  */
 export async function applyPaidOrder(order: OrderDoc): Promise<boolean> {
+  // Orders already marked paid by the old verify route are not new payments: don't send them a receipt now
+  const firstPaid = order.status !== "paid";
+
   const user = await User.findOne({ clerkId: order.userId });
   if (!user) {
     console.error("[BILLING] Paid order but no user found", { orderId: order.orderId });
+    await sendOpsAlert({
+      key: `no-user:${order.orderId}`,
+      title: "Paid order but no user record",
+      details: { orderId: order.orderId, clerkId: order.userId, plan: order.planId, amount: `${order.currency} ${order.amount}` },
+    });
     return false;
   }
 
@@ -69,6 +79,20 @@ export async function applyPaidOrder(order: OrderDoc): Promise<boolean> {
 
   order.status = "paid";
   await order.save();
+
+  if (!firstPaid) {
+    elog("debug", "billing: no receipt (order was already marked paid before)", { orderId: order.orderId });
+  } else {
+    elog("info", "billing: first time this order is paid, sending receipt", { orderId: order.orderId, userId: order.userId, plan: order.planId });
+    await sendReceiptEmail({
+      clerkId: order.userId,
+      orderId: order.orderId,
+      planId: order.planId,
+      amount: order.amount,
+      currency: order.currency,
+      validUntil: user.planRenewsAt,
+    });
+  }
   return true;
 }
 
@@ -103,6 +127,16 @@ export async function reconcileOrder(order: OrderDoc): Promise<OrderOutcome> {
         expected: `${order.currency} ${order.amount}`,
         got: `${cf?.order_currency} ${cf?.order_amount}`,
       });
+      await sendOpsAlert({
+        key: `mismatch:${order.orderId}`,
+        title: "Paid amount or currency mismatch: needs manual review",
+        details: {
+          orderId: order.orderId,
+          clerkId: order.userId,
+          expected: `${order.currency} ${order.amount}`,
+          got: `${cf?.order_currency} ${cf?.order_amount}`,
+        },
+      });
       return { status: "pending", detail: "Amount mismatch; needs manual review" };
     }
     const applied = await applyPaidOrder(order);
@@ -136,6 +170,19 @@ export async function reconcileOrder(order: OrderDoc): Promise<OrderOutcome> {
           if (order.status !== "failed") {
             order.status = "failed";
             await order.save();
+            // Only a real failed attempt (declined card and similar). Cancelled or dropped checkouts get no email.
+            if (ps !== "FAILED") {
+              elog("debug", "billing: no failure email (payment was cancelled or dropped, not declined)", { orderId: order.orderId, paymentStatus: ps });
+            } else {
+              elog("info", "billing: payment attempt failed, sending failure email", { orderId: order.orderId, userId: order.userId });
+              await sendPaymentFailedEmail({
+                clerkId: order.userId,
+                orderId: order.orderId,
+                planId: order.planId,
+                amount: order.amount,
+                currency: order.currency,
+              });
+            }
           }
           return { status: "failed", detail: `Latest payment ${ps.toLowerCase()}` };
         }

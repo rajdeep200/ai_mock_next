@@ -1,0 +1,83 @@
+// lib/email/notify.ts
+// One function per scenario. Callers pass facts; this file decides the key, recipient and template.
+// All of them are safe to call more than once and never throw (see sendEmail).
+import { randomUUID } from "crypto";
+import { connectToDB } from "@/lib/mongodb";
+import { User } from "@/models/User";
+import type { PlanId } from "@/lib/plans";
+import { sendEmail, type SendResult } from "./send";
+import { elog, errText } from "./log";
+import { EMAIL_CONTACT_FROM, SUPPORT_INBOX } from "./config";
+import { welcomeEmail } from "./templates/welcome";
+import { receiptEmail } from "./templates/receipt";
+import { paymentFailedEmail } from "./templates/paymentFailed";
+import { trialStartedEmail } from "./templates/trialStarted";
+import { contactEmail, opsAlertEmail } from "./templates/internal";
+
+type Recipient = { email?: string | null; fullName?: string | null };
+
+async function recipientFor(clerkId: string): Promise<Recipient | null> {
+  try {
+    await connectToDB();
+    const user = await User.findOne({ clerkId }).select("email fullName").lean<Recipient>();
+    if (!user) elog("warn", "recipient lookup: no user record for this Clerk id", { userId: clerkId });
+    else if (!user.email) elog("warn", "recipient lookup: user has no email on file", { userId: clerkId });
+    return user;
+  } catch (e) {
+    elog("error", "recipient lookup failed (database)", { userId: clerkId, error: errText(e) });
+    return null;
+  }
+}
+
+/** Once per new account. */
+export function sendWelcomeEmail(u: { clerkId: string; email?: string | null; fullName?: string | null }): Promise<SendResult> {
+  return sendEmail({ type: "welcome", userId: u.clerkId, refId: "signup", to: u.email, render: () => welcomeEmail(u) });
+}
+
+/** Once per paid order. */
+export async function sendReceiptEmail(o: {
+  clerkId: string; orderId: string; planId: PlanId; amount: number; currency: string; validUntil?: Date | null;
+}): Promise<SendResult> {
+  const user = await recipientFor(o.clerkId);
+  return sendEmail({
+    type: "receipt", userId: o.clerkId, refId: o.orderId, to: user?.email,
+    render: () => receiptEmail({ ...o, fullName: user?.fullName, paidOn: new Date() }),
+  });
+}
+
+/** Once per order whose payment attempt failed. */
+export async function sendPaymentFailedEmail(o: {
+  clerkId: string; orderId: string; planId: PlanId; amount: number; currency: string;
+}): Promise<SendResult> {
+  const user = await recipientFor(o.clerkId);
+  return sendEmail({
+    type: "payment_failed", userId: o.clerkId, refId: o.orderId, to: user?.email,
+    render: () => paymentFailedEmail({ ...o, fullName: user?.fullName }),
+  });
+}
+
+/** Once per user and invite. */
+export function sendTrialStartedEmail(o: {
+  clerkId: string; inviteId: string; email?: string | null; fullName?: string | null; days: number; endsAt: Date;
+}): Promise<SendResult> {
+  return sendEmail({
+    type: "trial_started", userId: o.clerkId, refId: o.inviteId, to: o.email,
+    render: () => trialStartedEmail(o),
+  });
+}
+
+/** A visitor's message to support. Reply-To is the visitor, so answering the email answers them. */
+export function sendContactEmail(m: { name: string; email: string; message: string }): Promise<SendResult> {
+  return sendEmail({
+    type: "contact", userId: "contact", refId: randomUUID(), to: SUPPORT_INBOX,
+    from: EMAIL_CONTACT_FROM, replyTo: m.email, render: () => contactEmail(m),
+  });
+}
+
+/** A heads-up to us. One alert per `key` (for example the order id), so a retry loop can't flood the inbox. */
+export function sendOpsAlert(a: { key: string; title: string; details: Record<string, unknown> }): Promise<SendResult> {
+  return sendEmail({
+    type: "ops_alert", userId: "system", refId: a.key, to: SUPPORT_INBOX,
+    from: EMAIL_CONTACT_FROM, render: () => opsAlertEmail(a),
+  });
+}

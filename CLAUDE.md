@@ -54,6 +54,10 @@ sitemap/robots, OG image generation) is also part of the app — this is a live 
 | `NEXT_PUBLIC_SITE_URL` | `app/sitemap.ts`, `app/robots.ts`, `app/contact/page.tsx` | canonical marketing origin (`https://www.mockqube.com` fallback in `layout.tsx`) |
 | `ADMIN_API_TOKEN` | `lib/authz.ts` → `api/admin/*` | bearer token for admin routes |
 | `NEXT_PUBLIC_FEEDBACK_URL` | `component/dashboard/TrialBanner.tsx` | optional feedback form link for the trial banner (build-time; falls back to a `mailto:support@mockqube.com`) |
+| `RESEND_API_KEY` | `lib/email/providers/resend.ts` | Resend key. If unset, emails are skipped with a warning (nothing breaks) |
+| `EMAIL_PROVIDER` | `lib/email/client.ts` | `resend` (default). Add a provider file to support another (e.g. SES) |
+| `EMAIL_FROM`, `EMAIL_CONTACT_FROM`, `SUPPORT_INBOX` | `lib/email/config.ts` | optional; defaults `MockQube <support@mockqube.com>`, `MockQube Contact <contact@mockqube.com>`, `support@mockqube.com` |
+| `EMAIL_DEBUG` | `lib/email/log.ts` | `1` turns on the step-by-step email trace in production (it is always on in `next dev`) |
 | `KEEP_LOGS` | `next.config.ts` | if `"1"`, keep `console.*` in production builds (otherwise all but `error`/`warn` are stripped) |
 
 `NEXT_PUBLIC_ENC_KEY` is **no longer used** (the encrypted `/api/interview` route and `lib/crypto.ts` callers
@@ -245,6 +249,14 @@ plan whose `planRenewsAt` has passed as `free`; always use it (or `getUserPlan`)
   (`signed`); the decision comes from `reconcileOrder`. A forged webhook can at most trigger a harmless lookup.
   Unknown orders are ignored with 200; errors return 500 so Cashfree retries.
 - `GET /api/billing/verify?orderId=` is scoped to `{orderId, userId}` and reconciles on every poll.
+
+### Email (`lib/email/`, `models/EmailLog.ts`)
+- Transactional email through Resend, built to be provider-neutral: only `lib/email/providers/resend.ts` imports the SDK; `client.ts` picks the provider and everything else calls `sendEmail()` (`send.ts`) through the per-scenario functions in `notify.ts`.
+- `sendEmail` never throws. It claims a unique `EmailLog` key (`userId + type + refId`) before sending, so repeats (webhook retries, double polls) send nothing; a `failed` row may be retried up to 3 times. No `RESEND_API_KEY` means "skipped", and the key is not consumed.
+- Sent today: welcome (`/api/register`, only when the user row is first created), receipt (`applyPaidOrder`, only the first time an order is seen paid), payment failed (`reconcileOrder`, only for a `FAILED` attempt), trial started (`/api/invites/redeem`, after commit), contact form (`POST /api/contact` to `SUPPORT_INBOX`, Reply-To = visitor, no auto-reply), ops alerts (payment mismatch, paid order with no user).
+- `/api/register` takes identity from Clerk's session (`auth()` + `currentUser()`), never from the body.
+- Logging: everything goes through `lib/email/log.ts` as `[EMAIL] <message> {json}` (grep the terminal for `[EMAIL]`). `debug` = step trace (dev only, or `EMAIL_DEBUG=1`), `info` = sent / already handled, `warn` = skipped (no recipient, no API key, honeypot, rate limit), `error` = failed. Production builds strip `console.log`, so only `warn`/`error` show there unless `KEEP_LOGS=1`; the `EmailLog` collection keeps the outcome of every send (`status`, `attempts`, `error`, `providerId`). Addresses are masked (`a**@example.com`) and bodies/keys are never logged. A claim that never got a result (process died) is retried after 5 minutes; failed sends retry up to 3 times.
+- Planned, not built: scheduled and marketing emails through one daily Vercel cron (`CRON_SECRET`), unsubscribe, bounce webhook.
 
 ### Cost tracking (`lib/cost.ts`)
 Raw counts live on `InterviewSession.usage`; `estimateCost` prices them (turn model `gpt-4o-mini`, scoring

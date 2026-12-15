@@ -59,6 +59,9 @@ sitemap/robots, OG image generation) is also part of the app — this is a live 
 | `EMAIL_FROM`, `EMAIL_CONTACT_FROM`, `SUPPORT_INBOX` | `lib/email/config.ts` | optional; defaults `MockQube <support@mockqube.com>`, `MockQube Contact <contact@mockqube.com>`, `support@mockqube.com` |
 | `EMAIL_DEBUG` | `lib/email/log.ts` | `1` turns on the step-by-step email trace in production (it is always on in `next dev`) |
 | `CRON_SECRET` | `app/api/cron/email` | bearer secret Vercel Cron sends to the daily job. Unset: the route answers 503; wrong: 401 |
+| `RESEND_WEBHOOK_SECRET` | `app/api/webhooks/resend` | Svix signing secret (`whsec_...`) from Resend's webhook page. Unset: the route answers 503 |
+| `UNSUBSCRIBE_SECRET` | `lib/email/suppress.ts` | signs unsubscribe links; falls back to `CRON_SECRET`. Never rotate casually: old links stop working |
+| `EMAIL_POSTAL_ADDRESS` | `lib/email/config.ts` | postal address printed in marketing email footers (CAN-SPAM). Marketing email is not sent while it is unset |
 | `KEEP_LOGS` | `next.config.ts` | if `"1"`, keep `console.*` in production builds (otherwise all but `error`/`warn` are stripped) |
 
 `NEXT_PUBLIC_ENC_KEY` is **no longer used** (the encrypted `/api/interview` route and `lib/crypto.ts` callers
@@ -258,7 +261,10 @@ plan whose `planRenewsAt` has passed as `free`; always use it (or `getUserPlan`)
 - `/api/register` takes identity from Clerk's session (`auth()` + `currentUser()`), never from the body.
 - Logging: everything goes through `lib/email/log.ts` as `[EMAIL] <message> {json}` (grep the terminal for `[EMAIL]`). `debug` = step trace (dev only, or `EMAIL_DEBUG=1`), `info` = sent / already handled, `warn` = skipped (no recipient, no API key, honeypot, rate limit), `error` = failed. Production builds strip `console.log`, so only `warn`/`error` show there unless `KEEP_LOGS=1`; the `EmailLog` collection keeps the outcome of every send (`status`, `attempts`, `error`, `providerId`). Addresses are masked (`a**@example.com`) and bodies/keys are never logged. A claim that never got a result (process died) is retried after 5 minutes; failed sends retry up to 3 times.
 - Scheduled: `vercel.json` runs `GET /api/cron/email` daily at 04:00 UTC (Hobby allows once a day). `lib/email/scheduled.ts` `runScheduledEmails()` sends `pass_ending` (paid pass ends within 3 days) and `trial_ending` (invite trial ends within 2 days). The window is "ends within N days", so a missed run is caught the next day; the key `(userId, type, expiry date)` stops repeats and a renewal earns a new reminder. 100 users per type per run, the rest go next day. Paid = has `subscriptionId`; trial = `plan: pro` without one.
-- Planned, not built: marketing/nudge emails, unsubscribe, bounce webhook.
+- Marketing (`category: "marketing"`): `nudge_first` (signed up 2-7 days ago, never started an interview) and `nudge_back` (last interview 14-45 days ago). They run inside the same daily cron (`scheduled.ts` `runNudges`), once per person ever (`refId: "once"`), at most one marketing email per 7 days, 100 per type per run. Skipped with a warning unless `EMAIL_POSTAL_ADDRESS` and an unsubscribe secret are set.
+- Suppression list (`models/EmailSuppression.ts`, `lib/email/suppress.ts`): one row per lowercase address, reason `unsubscribed` | `bounced` | `complained`. `sendEmail` checks it before claiming a key: `unsubscribed` blocks marketing only, `bounced`/`complained` block everything. A bounce never gets downgraded to an unsubscribe. Marketing email carries `List-Unsubscribe` + one-click headers and a footer link.
+- Unsubscribe: signed, non-expiring token (`/unsubscribe?token=` confirm page, POST `/api/unsubscribe`; GET never unsubscribes, so link scanners can't). Bounces/complaints: `POST /api/webhooks/resend` verifies the Svix signature (`providers/resend-webhook.ts`, the only Resend-shaped parser) and calls `suppressAddress`. In Resend subscribe the webhook to `email.bounced` and `email.complained`; transient bounces are ignored.
+- Planned, not built: a preferences page beyond one-click unsubscribe, SES webhook (SNS) parser.
 
 ### Cost tracking (`lib/cost.ts`)
 Raw counts live on `InterviewSession.usage`; `estimateCost` prices them (turn model `gpt-4o-mini`, scoring

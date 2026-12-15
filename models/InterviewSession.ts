@@ -70,5 +70,8 @@ const InterviewSessionSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Lets the scheduled emails find "no interviews yet" and "last interview a while ago" without scanning everything
+InterviewSessionSchema.index({ userId: 1, startTime: -1 });
+
 export default mongoose.models.InterviewSession ||
   mongoose.model("InterviewSession", InterviewSessionSchema);

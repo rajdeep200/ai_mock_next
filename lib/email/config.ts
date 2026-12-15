@@ -12,3 +12,6 @@ export function appUrl(): string {
   const url = process.env.NEXT_PUBLIC_APP_URL || process.env.NEXT_PUBLIC_SITE_URL || "https://www.mockqube.com";
   return url.replace(/\/+$/, "");
 }
+
+/** Postal address printed in the footer of marketing email (CAN-SPAM requires one). Marketing email is not sent without it. */
+export const POSTAL_ADDRESS = (process.env.EMAIL_POSTAL_ADDRESS || "").trim();

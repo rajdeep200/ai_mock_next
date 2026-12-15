@@ -34,7 +34,7 @@ const FEATURES = [
 ];
 
 const SESSION_PARTS = [
-  { title: "You speak", desc: "Answer out loud. Your browser transcribes it, and a pause of a second and a half sends your answer.", icon: <MicIcon /> },
+  { title: "You speak", desc: "Answer out loud. Your voice is transcribed on our servers as you talk, and a few seconds of quiet sends your answer. Chrome or Edge on a desktop works best.", icon: <MicIcon /> },
   { title: "The interviewer replies", desc: "It asks follow-ups, nudges you at five, two and one minute left, and checks in if the room goes quiet.", icon: <PulseIcon /> },
   { title: "You code", desc: "When the interview moves to the practical, the editor opens beside the conversation.", icon: <CodeIcon /> },
 ];
@@ -49,7 +49,9 @@ const SKILLS = [
 const FAQS = [
   { q: "What is MockQube?", a: "A mock interview you do by voice. An AI interviewer asks questions, reacts to your answers and can move you into a coding exercise." },
   { q: "Which topics can I practice?", a: "MockQube focuses on data structures and algorithms (DSA) interviews, including company-style rounds. On Starter and Pro you can also pick a single topic, such as Binary search, Sorting, BFS or DFS, and the whole interview is built around it." },
-  { q: "Do I need a microphone?", a: "The voice flow uses your browser's speech recognition, so a microphone and a supported browser work best. You can also write your answers in the editor." },
+  { q: "Do I need a microphone?", a: "Yes. You talk to the interviewer out loud, so you need a working microphone and you will be asked to allow it. Your speech is sent to our servers to be transcribed as you talk, and a few seconds of quiet sends your answer. The code editor is for your solution, not for answering questions." },
+  { q: "Which browser and device work best?", a: "Chrome or Edge on a desktop or laptop, with a microphone. The interview puts the conversation, a code editor and a live timer side by side, which fits a larger screen best. Headphones help if your microphone picks up the interviewer's voice." },
+  { q: "Is the free plan really free? Do I need a card?", a: "Yes. The Free plan includes 2 interviews a month, up to 15 minutes each, and needs no card. You create a free account first so your sessions and feedback are saved. Paid plans are optional passes that you buy only if you want more." },
   { q: "How long can a session be?", a: "Free sessions run up to 15 minutes, Starter up to 30, and Pro up to 45." },
   { q: "Can I share my results?", a: "Yes. Any completed session can be turned into a public link with a preview image." },
 ];
@@ -72,8 +74,9 @@ export default function LandingPage() {
               </h1>
               <p className="lede">Practice DSA and company-style rounds with an adaptive AI interviewer. Think aloud, code in the browser, get instant follow-ups, and leave each session with clear next steps.</p>
               <div className="cta-row">
-                <Link href="/dashboard" className="btn">Start Free Mock<Arrow /></Link>
+                <Link href="/start-interview" className="btn">Start Free Mock<Arrow /></Link>
                 <a href="#plans" className="btn ghost">See Plans</a>
+                <small>Free plan: 2 interviews a month. No card needed.</small>
               </div>
             </div>
 
@@ -226,7 +229,7 @@ export default function LandingPage() {
               <figure className="quote"><blockquote>“Feedback from our private beta users is coming soon. Stay tuned!”</blockquote><figcaption>— Early Access Program</figcaption></figure>
               <figure className="quote"><blockquote>“Join our waitlist to shape the product and get early perks.”</blockquote><figcaption>— MockQube Team</figcaption></figure>
             </div>
-            <p className="quote-note">Want to be one of the first to leave a testimonial? <Link href="/dashboard">Join the beta</Link></p>
+            <p className="quote-note">Want to be one of the first to leave a testimonial? <Link href="/start-interview">Join the beta</Link></p>
           </div>
         </section>
 
@@ -248,7 +251,7 @@ export default function LandingPage() {
             <p>Do focused reps that mirror top-tier interviews. Speak, get feedback, repeat — until it’s muscle memory.</p>
             <div className="btns">
               <a href="#plans" className="btn ghost">See Plans</a>
-              <Link href="/dashboard" className="btn">Start Practicing Now<Arrow /></Link>
+              <Link href="/start-interview" className="btn">Start Practicing Now<Arrow /></Link>
             </div>
           </div>
         </section>

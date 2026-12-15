@@ -19,11 +19,12 @@ export default function HomeHeader() {
           <a href="#faq">FAQ</a>
           <SignedOut>
             <SignInButton forceRedirectUrl="/dashboard">
-              <button className="btn">Sign in</button>
+              <button className="btn ghost">Sign in</button>
             </SignInButton>
+            <Link href="/start-interview" className="btn">Start free</Link>
           </SignedOut>
           <SignedIn>
-            <Link href="/dashboard" className="btn">Start session</Link>
+            <Link href="/start-interview" className="btn">Start session</Link>
             <UserButton />
           </SignedIn>
         </nav>

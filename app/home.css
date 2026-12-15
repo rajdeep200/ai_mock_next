@@ -260,3 +260,4 @@ html:has(.mq){scroll-behavior:smooth}
 .mq .orbit path{stroke-dashoffset:0}
 .mq .reveal{opacity:1;transform:none}
 html:has(.mq){scroll-behavior:auto}}
+.mq .start-card p.free-note{margin:16px 0 0;font-size:14.5px;font-weight:600;color:var(--ink-2)}

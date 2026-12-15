@@ -170,3 +170,6 @@ html:has(.mqw){scroll-behavior:smooth;scroll-padding-top:96px}
 .mqw footer .tagline{font-size:14px;color:#9D99A0;margin-top:8px;max-width:22em}
 
 @media(prefers-reduced-motion:reduce){.mqw *{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}.mqw .reveal{opacity:1}}
+.mqw div.formcard{background:#fff;border:1px solid var(--line);border-radius:36px;padding:clamp(24px,3.4vw,44px);display:grid;gap:12px;align-content:start}
+.mqw div.formcard h2{font-size:clamp(24px,2.6vw,32px);font-weight:600}
+.mqw div.formcard .hint{max-width:none;font-size:16px}

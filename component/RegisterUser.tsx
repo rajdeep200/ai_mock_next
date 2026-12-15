@@ -14,15 +14,8 @@ export default function RegisterUser() {
 
     const register = async () => {
       try {
-        const res = await fetch("/api/register", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            clerkId: user.id,
-            email: user.emailAddresses[0]?.emailAddress,
-            fullName: user.fullName,
-          }),
-        });
+        // The server reads who you are from your session, so nothing needs to be sent
+        const res = await fetch("/api/register", { method: "POST" });
 
         if (res.ok) {
           setRegistered(true);

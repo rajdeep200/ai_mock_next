@@ -133,8 +133,8 @@ export default function RefundPolicy() {
                 <h2>7. Contact Us</h2>
                 <p>
                     For refund or cancellation requests, please contact us at:{" "}
-                    <a href="mailto:support@example.com" className="in">
-                        support@example.com
+                    <a href="mailto:support@mockqube.com" className="in">
+                        support@mockqube.com
                     </a>
                 </p>
             </section>

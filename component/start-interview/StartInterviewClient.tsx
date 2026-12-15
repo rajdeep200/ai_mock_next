@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import { Arrow } from "@/component/home/icons";
 import { FOCUS_GROUPS, FOCUS_TOPICS } from "@/lib/insights";
+import type { StartPreset } from "@/lib/start-params";
 
 type PlanInfo = {
   plan: {
@@ -39,18 +40,20 @@ const LEVEL_LABEL: Record<Level, string> = { easy: "Easy", medium: "Medium", har
 const clamp = (n: number) => Math.min(MAX, Math.max(MIN, n));
 const pct = (v: number) => ((v - MIN) / (MAX - MIN)) * 100;
 
-export default function StartInterviewClient() {
+export default function StartInterviewClient({ preset = {} }: { preset?: StartPreset }) {
   const router = useRouter();
   const { getToken } = useAuth();
 
-  const [company, setCompany] = useState("");
-  const [level, setLevel] = useState<Level | "">("");
-  const [focus, setFocus] = useState("");
-  const [duration, setDuration] = useState(DEFAULT_MINUTES);
+  // Everything has a sensible default, so a new user can press Start without filling anything in.
+  const wantedMinutes = preset.duration ?? DEFAULT_MINUTES;
+  const [company, setCompany] = useState(preset.company ?? "");
+  const [level, setLevel] = useState<Level>(preset.level ?? "medium");
+  const [focus, setFocus] = useState(preset.focus ?? "");
+  const [duration, setDuration] = useState(wantedMinutes);
   const [touchedDuration, setTouchedDuration] = useState(false);
+  const [clampedFrom, setClampedFrom] = useState<number | null>(null);
   const [planInfo, setPlanInfo] = useState<PlanInfo | null>(null);
   const [loading, setLoading] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -67,23 +70,30 @@ export default function StartInterviewClient() {
   const maxMinutes = planInfo?.plan.maxMinutesPerInterview ?? MAX;
   const planLabel = planInfo?.plan.label ?? "";
 
-  // Start inside the plan's limit instead of opening on a warning.
+  // Start inside the plan's limit instead of opening on a warning. If a link asked for more than the plan allows, say so.
   useEffect(() => {
-    if (planInfo && !touchedDuration) setDuration(Math.min(DEFAULT_MINUTES, planInfo.plan.maxMinutesPerInterview));
-  }, [planInfo, touchedDuration]);
+    if (!planInfo || touchedDuration) return;
+    const allowed = planInfo.plan.maxMinutesPerInterview;
+    setDuration(Math.min(wantedMinutes, allowed));
+    setClampedFrom(preset.duration !== undefined && preset.duration > allowed ? preset.duration : null);
+  }, [planInfo, touchedDuration, wantedMinutes, preset.duration]);
 
   // Until the plan loads the picker stays open; the server enforces this either way.
   const topicsLocked = planInfo ? !planInfo.plan.features.topicFocus : false;
+
+  // A topic from a link is dropped on a plan without topic focus (the server would refuse it).
+  useEffect(() => {
+    if (topicsLocked) setFocus("");
+  }, [topicsLocked]);
 
   const capReached = planInfo ? planInfo.usage.interviewsCount >= planInfo.plan.monthlyInterviewCap : false;
   const tooLong = planInfo ? duration > planInfo.plan.maxMinutesPerInterview : false;
 
   const trimmedCompany = company.trim();
-  const noCompany = submitted && !trimmedCompany;
-  const noLevel = submitted && !level;
 
   const setMinutes = (n: number) => {
     setTouchedDuration(true);
+    setClampedFrom(null);
     setDuration(clamp(n));
   };
 
@@ -93,9 +103,8 @@ export default function StartInterviewClient() {
       router.push("/pricing");
       return;
     }
-    setSubmitted(true);
     setCreateError(null);
-    if (!trimmedCompany || !level || tooLong) return;
+    if (tooLong) return;
 
     setLoading(true);
     try {
@@ -103,7 +112,7 @@ export default function StartInterviewClient() {
       const res = await fetch("/api/create-interview", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ technology: "dsa", company: trimmedCompany, level, duration, ...(focus ? { focus } : {}) }),
+        body: JSON.stringify({ technology: "dsa", company: trimmedCompany, level, duration, ...(focus && !topicsLocked ? { focus } : {}) }),
       });
 
       if (!res.ok) {
@@ -151,84 +160,23 @@ export default function StartInterviewClient() {
           <span><em><b>Set up your</b></em></span>
           <span><em>mock interview</em></span>
         </h1>
-        <p className="lede">A few quick choices and your interviewer takes it from there.</p>
+        <p className="lede">Everything is pre-filled. Press start, or tweak it first.</p>
+        <p className="dsa-chip"><i aria-hidden="true"></i>Data Structures &amp; Algorithms · voice + code</p>
       </div>
 
       <div className="layout">
         <form className="setup" onSubmit={handleSubmit} noValidate>
-          <section className="step" aria-labelledby="s1">
-            <div className="step-h"><span className="num">1</span><h2 id="s1">Interview focus</h2></div>
-            <div className="focus">
-              <span className="ic">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14" /></svg>
-              </span>
-              <div>
-                <b>Data Structures &amp; Algorithms</b>
-                <span>Arrays to dynamic programming, with voice and code</span>
-              </div>
-              <span className="lock">Fixed for now</span>
-            </div>
-          </section>
-
-          <section className="step" aria-labelledby="s3b">
-            <div className="step-h">
-              <span className="num">2</span>
-              <h2 id="s3b">Topic-wise interview</h2>
-              {topicsLocked ? <span className="req plan-tag">Starter &amp; Pro</span> : <span className="req">Optional</span>}
-            </div>
-            <p className="topic-note">
-              {topicsLocked
-                ? <>Practise one topic at a time, like Binary search, Sorting, BFS or DFS. <Link href="/pricing">Upgrade to unlock</Link>.</>
-                : "Pick one topic and the whole interview is built around it. Skip it for a mixed round."}
-            </p>
-            <div className="topics" role="radiogroup" aria-labelledby="s3b">
-              <button type="button" role="radio" aria-checked={!focus} className={`topic any${!focus ? " on" : ""}`} onClick={() => setFocus("")}>
-                <b>Any topic</b>
-                <small>A mixed round for your level</small>
-              </button>
-              {FOCUS_GROUPS.map((g) => (
-                <div className="tgroup" key={g.label}>
-                  <h3>{g.label}</h3>
-                  <div className="tlist">
-                    {g.keys.map((k) => {
-                      const label = FOCUS_TOPICS.find((t) => t.key === k)?.label ?? k;
-                      return (
-                        <button
-                          type="button"
-                          role="radio"
-                          key={k}
-                          aria-checked={focus === k}
-                          aria-disabled={topicsLocked || undefined}
-                          disabled={topicsLocked}
-                          className={`topic${focus === k ? " on" : ""}${topicsLocked ? " locked" : ""}`}
-                          onClick={() => setFocus(k)}
-                        >
-                          {topicsLocked && (
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
-                          )}
-                          {label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section className={`step field${noCompany ? " bad" : ""}`} aria-labelledby="s2">
-            <div className="step-h"><span className="num">3</span><h2 id="s2">Target company</h2><span className="req">Required</span></div>
+          <section className="step field" aria-labelledby="s2">
+            <div className="step-h"><span className="num">1</span><h2 id="s2">Target company</h2><span className="req">Optional</span></div>
             <input
               className="input"
               name="company"
               value={company}
               onChange={(e) => setCompany(e.target.value)}
-              placeholder="e.g. Google, Flipkart, OpenAI"
+              placeholder="Leave blank for a general round, or try Google, Flipkart…"
+              maxLength={80}
               autoComplete="off"
-              aria-invalid={noCompany}
-              aria-describedby="companyErr"
             />
-            <p className="err" id="companyErr">Tell us which company you&apos;re preparing for.</p>
             <div className="sugs" aria-label="Suggestions">
               <span className="lab">Popular:</span>
               {SUGGESTIONS.map((s) => (
@@ -244,8 +192,8 @@ export default function StartInterviewClient() {
             </div>
           </section>
 
-          <section className={`step field${noLevel ? " bad" : ""}`} aria-labelledby="s3">
-            <div className="step-h"><span className="num">4</span><h2 id="s3">Difficulty</h2><span className="req">Required</span></div>
+          <section className="step field" aria-labelledby="s3">
+            <div className="step-h"><span className="num">2</span><h2 id="s3">Difficulty</h2></div>
             <div className="levels" role="radiogroup" aria-labelledby="s3">
               {LEVELS.map((l) => (
                 <label key={l.value} className={`lv ${l.value}`}>
@@ -263,11 +211,10 @@ export default function StartInterviewClient() {
                 </label>
               ))}
             </div>
-            <p className="err" style={{ marginTop: 12 }}>Pick a difficulty to continue.</p>
           </section>
 
           <section className="step" aria-labelledby="s4">
-            <div className="step-h"><span className="num">5</span><h2 id="s4">Length</h2></div>
+            <div className="step-h"><span className="num">3</span><h2 id="s4">Length</h2></div>
             <div className="dur-top">
               <div className="stepper" role="group" aria-label="Duration in minutes">
                 <button type="button" aria-label="5 minutes less" onClick={() => setMinutes(duration - STEP)}>−</button>
@@ -309,10 +256,60 @@ export default function StartInterviewClient() {
             {planInfo && maxMinutes < MAX && (
               <p className="limit-note">
                 <i></i>
-                <span>Your {planLabel} plan allows up to <b>{maxMinutes}</b> min. <Link href="/pricing">Upgrade</Link> for longer sessions.</span>
+                <span>
+                  {clampedFrom !== null && <>Set to {maxMinutes} min, the most {planLabel} allows. </>}
+                  Your {planLabel} plan allows up to <b>{maxMinutes}</b> min. <Link href="/pricing">Upgrade</Link> for longer sessions.
+                </span>
               </p>
             )}
           </section>
+
+          <details className="step adv" open={preset.focus ? true : undefined}>
+            <summary>
+              <h2 id="s3b">Advanced: practise one topic</h2>
+              {topicsLocked ? <span className="req plan-tag">Starter &amp; Pro</span> : <span className="req">Optional</span>}
+              <svg className="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </summary>
+            <p className="topic-note">
+              {topicsLocked
+                ? <>Practise one topic at a time, like Binary search, Sorting, BFS or DFS. <Link href="/pricing">Upgrade to unlock</Link>.</>
+                : "Pick one topic and the whole interview is built around it. Skip it for a mixed round."}
+            </p>
+            <div className="topics" role="radiogroup" aria-labelledby="s3b">
+              <button type="button" role="radio" aria-checked={!focus} className={`topic any${!focus ? " on" : ""}`} onClick={() => setFocus("")}>
+                <b>Any topic</b>
+                <small>A mixed round for your level</small>
+              </button>
+              {FOCUS_GROUPS.map((g) => (
+                <div className="tgroup" key={g.label}>
+                  <h3>{g.label}</h3>
+                  <div className="tlist">
+                    {g.keys.map((k) => {
+                      const label = FOCUS_TOPICS.find((t) => t.key === k)?.label ?? k;
+                      return (
+                        <button
+                          type="button"
+                          role="radio"
+                          key={k}
+                          aria-checked={focus === k}
+                          aria-disabled={topicsLocked || undefined}
+                          disabled={topicsLocked}
+                          className={`topic${focus === k ? " on" : ""}${topicsLocked ? " locked" : ""}`}
+                          onClick={() => setFocus(k)}
+                        >
+                          {topicsLocked && (
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+                          )}
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </details>
+
 
           {capReached && (
             <div className="alert" role="alert">
@@ -360,8 +357,8 @@ export default function StartInterviewClient() {
             <h2>Ready when you are</h2>
             <dl>
               <div className="row"><dt>Focus</dt><dd>DSA</dd></div>
-              <div className="row"><dt>Company</dt><dd className={trimmedCompany ? undefined : "empty"}>{trimmedCompany || "Not set yet"}</dd></div>
-              <div className="row"><dt>Level</dt><dd className={level ? undefined : "empty"}>{level ? LEVEL_LABEL[level] : "Not set yet"}</dd></div>
+              <div className="row"><dt>Company</dt><dd className={trimmedCompany ? undefined : "empty"}>{trimmedCompany || "General round"}</dd></div>
+              <div className="row"><dt>Level</dt><dd>{LEVEL_LABEL[level]}</dd></div>
               <div className="row"><dt>Topic</dt><dd>{FOCUS_TOPICS.find((t) => t.key === focus)?.label ?? "Any"}</dd></div>
             </dl>
             <div className="time"><b>{duration}</b><span>minutes, voice + code</span></div>

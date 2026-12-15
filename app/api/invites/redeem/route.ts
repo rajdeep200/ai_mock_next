@@ -6,6 +6,8 @@ import { connectToDB } from "@/lib/mongodb"; // <-- your existing DB connector (
 import Invite from "@/models/Invite"; // <-- your Invite schema (the one you pasted)
 import { User } from "@/models/User";  // <-- your existing User model
 import { InviteRedemption } from "@/models/InviteRedemption";
+import { sendTrialStartedEmail } from "@/lib/email";
+import { elog } from "@/lib/email/log";
 
 // --- tiny helpers ---
 function addDays(date: Date, days: number) {
@@ -164,6 +166,19 @@ export async function POST(req: NextRequest) {
 
       // withTransaction has committed by here
       const done = result as unknown as { invite: any; planRenewsAt: Date };
+
+      // After the commit, so a mail problem can never undo a redemption (sendTrialStartedEmail does not throw)
+      const days = Number(done.invite.benefit.amount);
+      elog("info", "invite: redeemed, sending trial-started email", { userId: clerkId, inviteId: String(done.invite._id), days });
+      await sendTrialStartedEmail({
+        clerkId,
+        inviteId: String(done.invite._id),
+        email: user.email,
+        fullName: user.fullName,
+        days,
+        endsAt: done.planRenewsAt,
+      });
+
       return NextResponse.json({
         ok: true,
         applied: {

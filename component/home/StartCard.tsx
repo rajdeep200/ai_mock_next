@@ -11,7 +11,9 @@ function planHint(minutes: number) {
 }
 
 export default function StartCard() {
-  const [minutes, setMinutes] = useState(30);
+  // 15 minutes is the longest Free session, so a new user is not stopped by a plan limit right after signing up
+  const [minutes, setMinutes] = useState(15);
+  const [level, setLevel] = useState<"easy" | "medium" | "hard">("medium");
 
   return (
     <section className="start" id="start">
@@ -32,10 +34,10 @@ export default function StartCard() {
             <div className="field">
               <label htmlFor="level">Level</label>
               <div className="sel">
-                <select id="level" defaultValue="Medium">
-                  <option>Easy</option>
-                  <option>Medium</option>
-                  <option>Hard</option>
+                <select id="level" value={level} onChange={(e) => setLevel(e.target.value as typeof level)}>
+                  <option value="easy">Easy</option>
+                  <option value="medium">Medium</option>
+                  <option value="hard">Hard</option>
                 </select>
                 <Chevron />
               </div>
@@ -53,9 +55,10 @@ export default function StartCard() {
             </div>
           </div>
           <p className="note" id="note" aria-live="polite">{planHint(minutes)}</p>
-          <Link href="/dashboard" className="btn">
+          <Link href={`/start-interview?level=${level}&duration=${minutes}`} className="btn">
             Start session <Arrow />
           </Link>
+          <p className="free-note">You will create a free account first. Free plan: 2 interviews a month, no card needed.</p>
         </div>
       </div>
     </section>

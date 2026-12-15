@@ -3,7 +3,7 @@
 // "exactly once": the sender claims the key first, and a repeat (retried webhook, double poll) finds it taken.
 import mongoose, { Schema, Document, models, model } from "mongoose";
 
-export type EmailType = "welcome" | "receipt" | "payment_failed" | "trial_started" | "contact" | "ops_alert";
+export type EmailType = "welcome" | "receipt" | "payment_failed" | "trial_started" | "pass_ending" | "trial_ending" | "contact" | "ops_alert";
 
 export interface IEmailLog extends Document {
   userId: string;      // Clerk userId, or "contact" / "system" for emails that have no user

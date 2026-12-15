@@ -12,6 +12,8 @@ import { welcomeEmail } from "./templates/welcome";
 import { receiptEmail } from "./templates/receipt";
 import { paymentFailedEmail } from "./templates/paymentFailed";
 import { trialStartedEmail } from "./templates/trialStarted";
+import { passEndingEmail } from "./templates/passEnding";
+import { trialEndingEmail } from "./templates/trialEnding";
 import { contactEmail, opsAlertEmail } from "./templates/internal";
 
 type Recipient = { email?: string | null; fullName?: string | null };
@@ -63,6 +65,26 @@ export function sendTrialStartedEmail(o: {
   return sendEmail({
     type: "trial_started", userId: o.clerkId, refId: o.inviteId, to: o.email,
     render: () => trialStartedEmail(o),
+  });
+}
+
+/** Once per user and pass expiry date (a renewal moves the date, so the next pass gets its own reminder). */
+export function sendPassEndingEmail(o: {
+  clerkId: string; email?: string | null; fullName?: string | null; planId: PlanId; endsAt: Date; daysLeft: number;
+}): Promise<SendResult> {
+  return sendEmail({
+    type: "pass_ending", userId: o.clerkId, refId: o.endsAt.toISOString().slice(0, 10), to: o.email,
+    render: () => passEndingEmail(o),
+  });
+}
+
+/** Once per user and trial end date. */
+export function sendTrialEndingEmail(o: {
+  clerkId: string; email?: string | null; fullName?: string | null; endsAt: Date; daysLeft: number;
+}): Promise<SendResult> {
+  return sendEmail({
+    type: "trial_ending", userId: o.clerkId, refId: o.endsAt.toISOString().slice(0, 10), to: o.email,
+    render: () => trialEndingEmail(o),
   });
 }
 

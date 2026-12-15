@@ -29,6 +29,13 @@ const STOCK_HALLUCINATION = /^(thank you( very much)?|thanks for watching|you)[.
 const PROMPT_ECHO = /context:\s*#{2,}|terms that may appear|coding interview about data structures/i;
 const NON_LATIN = /[Ͱ-ϿЀ-ԯ֐-ۿऀ-෿฀-๿぀-ヿ㐀-鿿가-힯]/;
 
+const rejectReason = (text: string, seconds: number): string | null => {
+  if (seconds < 1.5 && STOCK_HALLUCINATION.test(text)) return "stock";
+  if (PROMPT_ECHO.test(text)) return "prompt-echo";
+  if (NON_LATIN.test(text)) return "non-latin";
+  return null;
+};
+
 const num = (v: FormDataEntryValue | null) => {
   const n = Number(v);
   return Number.isFinite(n) ? n : undefined;
@@ -108,25 +115,42 @@ export async function POST(req: NextRequest) {
     const result = await speech;
     if (!result) return fail(502, "Speech recognition is unavailable. Please try again.", "UPSTREAM");
     let text = result.text;
-    const usedModel = result.usedModel;
-
-    // Where the time goes. `warn` on purpose: production builds strip console.log/info, but keep warn and error, so this shows in Vercel logs.
-    console.warn(`[STT_TIMING] auth=${tAuth - t0}ms read=${tRead - tAuth}ms db=${dbMs}ms openai=${result.ms}ms total=${Date.now() - t0}ms clip=${Math.round(bytes.length / 1024)}KB/${seconds.toFixed(1)}s model=${usedModel}`);
+    let usedModel = result.usedModel;
+    let openaiMs = result.ms;
 
     const raw = text;
-    let dropped: string | null = null;
-    if (seconds < 1.5 && STOCK_HALLUCINATION.test(text)) dropped = "stock";
-    else if (PROMPT_ECHO.test(text)) dropped = "prompt-echo";
-    else if (NON_LATIN.test(text)) dropped = "non-latin";
+    let dropped = rejectReason(text, seconds);
+
+    // The model sometimes answers in another script or echoes its prompt. `whisper-1` follows `language: "en"` more reliably,
+    // so give it one chance at the same clip before throwing the words away.
+    let retryRaw: string | null = null;
+    if ((dropped === "non-latin" || dropped === "prompt-echo") && usedModel !== FALLBACK_MODEL) {
+      const t = Date.now();
+      try {
+        const second = await transcribe(bytes, FALLBACK_MODEL);
+        openaiMs += Date.now() - t;
+        retryRaw = second;
+        const stillBad = rejectReason(second, seconds);
+        if (!stillBad) { text = second; dropped = null; }
+        usedModel = FALLBACK_MODEL;
+        // The retry is a second transcription of the same audio: count its minutes so cost estimates stay honest
+        await InterviewSession.updateOne({ _id: sessionId, userId }, { $inc: { "usage.sttSeconds": Math.round(seconds * 10) / 10 } });
+      } catch (e) {
+        console.error("[STT_RETRY_ERROR]", e);
+      }
+    }
     if (dropped) text = "";
+
+    // Where the time goes. `warn` on purpose: production builds strip console.log/info, but keep warn and error, so this shows in Vercel logs.
+    console.warn(`[STT_TIMING] auth=${tAuth - t0}ms read=${tRead - tAuth}ms db=${dbMs}ms openai=${openaiMs}ms total=${Date.now() - t0}ms clip=${Math.round(bytes.length / 1024)}KB/${seconds.toFixed(1)}s model=${usedModel}${retryRaw !== null ? " retried" : ""}`);
 
     // Only warn (production builds strip other console levels) when something looks off, so bad transcripts can be traced
     const peak = num(form.get("peak"));
-    if (dropped || usedModel !== STT_MODEL || (peak !== undefined && peak < 0.1)) {
+    if (dropped || retryRaw !== null || usedModel !== STT_MODEL || (peak !== undefined && peak < 0.1)) {
       console.warn("[STT]", JSON.stringify({
         sessionId, model: usedModel, seconds: Math.round(seconds * 10) / 10,
         peak, rms: num(form.get("rms")), gain: num(form.get("gain")),
-        dropped, raw: raw.slice(0, 120),
+        dropped, raw: raw.slice(0, 120), retryRaw: retryRaw?.slice(0, 120),
       }));
     }
     return NextResponse.json({ text });

@@ -4,6 +4,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { timingSafeEqual } from "crypto";
 import { runScheduledEmails } from "@/lib/email";
+import { retryPendingReferrals } from "@/lib/referral-server";
 import { elog, errText } from "@/lib/email/log";
 
 export const runtime = "nodejs";
@@ -29,7 +30,8 @@ export async function GET(req: NextRequest) {
 
   try {
     const summary = await runScheduledEmails();
-    return NextResponse.json({ ok: true, summary });
+    const referrals = await retryPendingReferrals();
+    return NextResponse.json({ ok: true, summary, referrals });
   } catch (e) {
     elog("error", "cron: scheduled run crashed", { error: errText(e) });
     return NextResponse.json({ error: "Scheduled run failed" }, { status: 500 });

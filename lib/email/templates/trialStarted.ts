@@ -20,7 +20,7 @@ export function trialStartedEmail(d: TrialData): Rendered {
       button("Start an interview", link) +
       p("When the trial ends you move back to the Free plan automatically. No card was needed and nothing will be charged.") +
       p("We would love to hear what works and what doesn't. Just reply to this email."),
-    footer: "You are receiving this because you redeemed a MockQube invite.",
+    footer: "You are receiving this because you started a MockQube trial through an invite or a friend's link.",
   });
 
   const text = [

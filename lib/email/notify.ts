@@ -17,6 +17,7 @@ import { passEndingEmail } from "./templates/passEnding";
 import { trialEndingEmail } from "./templates/trialEnding";
 import { nudgeFirstEmail } from "./templates/nudgeFirst";
 import { nudgeBackEmail } from "./templates/nudgeBack";
+import { referralRewardEmail } from "./templates/referralReward";
 import { contactEmail, opsAlertEmail } from "./templates/internal";
 
 type Recipient = { email?: string | null; fullName?: string | null };
@@ -37,6 +38,17 @@ async function recipientFor(clerkId: string): Promise<Recipient | null> {
 /** Once per new account. */
 export function sendWelcomeEmail(u: { clerkId: string; email?: string | null; fullName?: string | null }): Promise<SendResult> {
   return sendEmail({ type: "welcome", userId: u.clerkId, refId: "signup", to: u.email, render: () => welcomeEmail(u) });
+}
+
+/** Once per referred friend: tells the referrer their friend finished, and what was added. Never names the friend. */
+export async function sendReferralRewardEmail(o: {
+  clerkId: string; friendId: string; days: number; endsAt: Date; planId: PlanId;
+}): Promise<SendResult> {
+  const user = await recipientFor(o.clerkId);
+  return sendEmail({
+    type: "referral_reward", userId: o.clerkId, refId: o.friendId, to: user?.email,
+    render: () => referralRewardEmail({ fullName: user?.fullName, days: o.days, endsAt: o.endsAt, planId: o.planId }),
+  });
 }
 
 /** Once per paid order. */

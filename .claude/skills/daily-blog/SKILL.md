@@ -46,8 +46,24 @@ a layoff story about a named person, or something that needs medical, legal or f
 
 ## 3. Write the post
 
-Length 900 to 1500 words. Structure: a clear H1 that contains the main search phrase, a 2-sentence
-summary up top, 4 to 6 H2 sections, a short "what to do this week" action list, one closing CTA.
+Length: a real, long-form blog post. Aim for 2,500 to 3,500 words of prose (code blocks not counted),
+never under 2,000. Short posts are a failure, not a style. Length must come from substance, never padding:
+more worked examples, a step-by-step method, common mistakes, a sample exchange, a practice plan, and a fuller FAQ.
+Do not add unverified facts to reach a word count.
+
+Structure (in this order, adapt to the topic):
+1. `p.lead` short version (2 to 3 sentences).
+2. An "In this post" `div.callout` with an `ol` of links to the `<h2 id>`s (compact table of contents).
+3. What is happening: the news, straight, with source links and a fair-warning callout about what is reported vs official.
+4. Context: who does what / how the landscape splits, from the sources only (`div.cards` works well).
+5. 3 to 4 skill or concept sections. Each one: what it is, why interviewers care, a method (numbered steps),
+   at least one fully worked example with correct code or numbers (verify by running it), the common mistake,
+   and what to say out loud.
+6. A clearly labelled invented sample exchange or scenario when it helps (say it is invented, not a real transcript).
+7. A common-mistakes list (about 7 items), a short honest section on rules and ethics when relevant.
+8. A 7-day practice plan or "what to do this week" list.
+9. FAQ (5 to 6 questions, visible and in JSON-LD from one array), then Sources.
+Use 8 to 11 `<h2>`s. At most 3 CTAs. Set `readTime` honestly: prose words divided by 200, rounded, "~N min read".
 Write for a student who has an interview soon: concrete, plain, no hype.
 
 Voice (this is the house style, apply it to the whole post):
@@ -130,7 +146,8 @@ Every post gets a generated cover, made in code (no stock photos, no AI art, no 
 
 ## 5. Verify (all must pass before committing)
 
-1. `npx tsc --noEmit` is clean.
+1. `npx tsc --noEmit` is clean, and the rendered prose (code blocks excluded) is at least 2,000 words: count it from the
+   fetched HTML with a small Node script. Under that, expand with substance and re-check.
 2. Start the dev server on a free port (background), then check `/blog/<slug>` and `/blog`:
    status 200, the `<title>`, the canonical link, the JSON-LD parses as JSON, the post appears on the
    index, and `/sitemap.xml` lists it. Use `curl` and a small Node script; stop the server afterwards.

@@ -37,7 +37,7 @@ const POSTS: Post[] = [
         title: "Google’s AI-Assisted Coding Interview: How to Prepare",
         blurb:
             "Google is reportedly piloting a round where you read, debug and optimise code with Gemini. What it tests, and how to practise.",
-        meta: "~7 min read · Dec 16, 2026",
+        meta: "~13 min read · Dec 16, 2026",
         cover: "/blog/ai-assisted-coding-interview-prep/opengraph-image",
     },
     {

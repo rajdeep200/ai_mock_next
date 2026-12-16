@@ -1,6 +1,7 @@
 // lib/billing.ts
 // Single place that decides "was this order paid?" and "give the user their plan".
 // Used by both the Cashfree webhook and /api/billing/verify so they can never disagree.
+import { trackServer } from "@/lib/analytics/server";
 import { CASHFREE_BASE_URL, cashfreeHeaders } from "@/lib/cashfree";
 import { effectivePlanId, PASS_DAYS, PLAN_RANK } from "@/lib/plans";
 import { User } from "@/models/User";
@@ -83,6 +84,7 @@ export async function applyPaidOrder(order: OrderDoc): Promise<boolean> {
   if (!firstPaid) {
     elog("debug", "billing: no receipt (order was already marked paid before)", { orderId: order.orderId });
   } else {
+    trackServer(order.userId, "payment_succeeded", { plan: order.planId, amount: order.amount, currency: order.currency });
     elog("info", "billing: first time this order is paid, sending receipt", { orderId: order.orderId, userId: order.userId, plan: order.planId });
     await sendReceiptEmail({
       clerkId: order.userId,

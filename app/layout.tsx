@@ -8,6 +8,7 @@ import Footer from "@/component/Footer";
 import HideOnHome from "@/component/ChromeGate";
 import PlanBanner from "@/component/PlanBanner";
 import { Analytics } from '@vercel/analytics/next';
+import PostHogProvider from "@/component/analytics/PostHogProvider";
 import { META_KEYWORDS } from "@/lib/constant";
 
 const siteUrl = "https://www.mockqube.com";
@@ -74,6 +75,7 @@ export default function RootLayout({
             <HideOnHome><Footer /></HideOnHome>
           </div>
           <Analytics />
+          <PostHogProvider />
           <script
             type="application/ld+json"
             suppressHydrationWarning

@@ -7,6 +7,7 @@ import { useAuth } from "@clerk/nextjs";
 import { Arrow } from "@/component/home/icons";
 import { FOCUS_GROUPS, FOCUS_TOPICS } from "@/lib/insights";
 import type { StartPreset } from "@/lib/start-params";
+import { track } from "@/lib/analytics/client";
 
 type PlanInfo = {
   plan: {
@@ -105,6 +106,8 @@ export default function StartInterviewClient({ preset = {} }: { preset?: StartPr
     }
     setCreateError(null);
     if (tooLong) return;
+
+    track("start_submitted", { level, duration, company_given: trimmedCompany.length > 0, topic_chosen: Boolean(focus && !topicsLocked), from_homepage: preset.duration !== undefined || preset.level !== undefined });
 
     setLoading(true);
     try {

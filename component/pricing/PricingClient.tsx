@@ -7,6 +7,7 @@ import { PLANS, PLAN_RANK, RENEW_WINDOW_DAYS, type PlanId } from "@/lib/plans";
 import { Arrow } from "@/component/home/icons";
 import PlanCard, { type PlanFeature } from "./PlanCard";
 import PhoneModal from "./PhoneModal";
+import { track } from "@/lib/analytics/client";
 
 type PlanResp = {
   plan: { id: PlanId; label: string; monthlyInterviewCap: number; maxMinutesPerInterview: number };
@@ -104,6 +105,7 @@ export default function PricingClient() {
   }, [isLoaded, isSignedIn]);
 
   const handleUpgrade = async (planId: Paid) => {
+    track("pricing_plan_clicked", { plan: planId });
     setCheckoutError(null);
     try {
       setLoadingPlan(planId);

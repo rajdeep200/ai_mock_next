@@ -55,7 +55,7 @@ export default function StartCard() {
             </div>
           </div>
           <p className="note" id="note" aria-live="polite">{planHint(minutes)}</p>
-          <Link href={`/start-interview?level=${level}&duration=${minutes}`} className="btn">
+          <Link href={`/start-interview?level=${level}&duration=${minutes}`} className="btn" data-track="cta_click" data-track-where="startcard" data-track-level={level} data-track-minutes={minutes}>
             Start session <Arrow />
           </Link>
           <p className="free-note">You will create a free account first. Free plan: 2 interviews a month, no card needed.</p>

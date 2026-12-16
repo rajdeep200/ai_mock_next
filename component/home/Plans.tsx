@@ -33,7 +33,7 @@ export default function Plans() {
             <span className="price">₹0<small> /month</small></span>
             <p className="limits">2 interviews · 15 minutes each</p>
             <p className="per"></p>
-            <Link href="/start-interview" className="btn ghost">Start practicing free <Arrow /></Link>
+            <Link href="/start-interview" className="btn ghost" data-track="cta_click" data-track-where="plans_free">Start practicing free <Arrow /></Link>
           </article>
 
           <article className="tier">
@@ -43,7 +43,7 @@ export default function Plans() {
             <span className="price">₹599<small> /month</small></span>
             <p className="limits">15 interviews · 30 minutes each</p>
             <p className="per">About ₹39.93 per available session</p>
-            <Link href="/pricing" className="btn ghost">Build my interview skills <Arrow /></Link>
+            <Link href="/pricing" className="btn ghost" data-track="cta_click" data-track-where="plans_starter">Build my interview skills <Arrow /></Link>
           </article>
 
           <article className="tier pro">
@@ -55,7 +55,7 @@ export default function Plans() {
             <span className="save"><b>20% off</b> launch offer · you save ₹250/month</span>
             <p className="limits">25 interviews · 45 minutes each · Every feature</p>
             <p className="per">About ₹39.96 per session, with longer sessions and every feature</p>
-            <Link href="/pricing" className="btn">Get interview-ready with Pro <Arrow /></Link>
+            <Link href="/pricing" className="btn" data-track="cta_click" data-track-where="plans_pro">Get interview-ready with Pro <Arrow /></Link>
           </article>
         </div>
         <p className="plans-note">Per-session prices are the monthly price divided by the full monthly allocation. They don&apos;t assume you&apos;ll use every session.</p>

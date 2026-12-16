@@ -32,7 +32,7 @@ export default function PrivacyPolicy() {
     return (
         <LegalLayout
       title="Privacy Policy"
-      effective="Sep 11, 2025"
+      effective="Dec 16, 2026"
       related={[{"href":"/terms","label":"Terms of Service"},{"href":"/contact","label":"Contact us"}]}
       lede={<>This policy explains how MockQube collects, uses, and protects your information. It should be read with our <a href="/terms">Terms of Service</a>.</>}
     >
@@ -108,7 +108,7 @@ export default function PrivacyPolicy() {
                     <li><strong>Payment Processors:</strong> e.g., Stripe/Cashfree to process subscription payments and detect fraud.</li>
                     <li><strong>Cloud & Infrastructure:</strong> Hosting, databases, storage, logging, and security monitoring.</li>
                     <li><strong>Voice/STT/TTS Providers:</strong> To enable low-latency speech features where you opt in.</li>
-                    <li><strong>Analytics & Diagnostics:</strong> Product analytics, crash/error reporting, and performance tools.</li>
+                    <li><strong>Analytics & Diagnostics:</strong> We use PostHog (hosted in the EU) and Vercel Analytics to understand which pages and features people use. PostHog stores a random ID in your browser's local storage (no cookies), records page views and a few named actions such as clicking a start button, and, on public pages only, may record anonymised session replays with all form fields masked. We never send your name, email, interview answers or code to analytics. If you are in the EU, UK or Switzerland we ask before starting it, and you can decline. We also respect browsers' Do Not Track setting. When you are signed in, the same random ID is linked to your account ID so we can see how people move from visiting to using the product. We also keep crash/error reporting and performance tools.</li>
                     <li><strong>Legal & Safety:</strong> To comply with law, enforce our Terms, or protect rights, safety, and security.</li>
                 </ul>
                 <p className="muted">
@@ -175,7 +175,7 @@ export default function PrivacyPolicy() {
             <section>
                 <h2>10. Do Not Track &amp; Marketing</h2>
                 <p>
-                    Some browsers offer “Do Not Track” signals; we do not respond to them at this time. You can opt out of non-essential
+                    If your browser sends a “Do Not Track” signal, we do not start product analytics. You can opt out of non-essential
                     marketing emails via the unsubscribe link. Essential service emails (billing, security, critical notices) will still be sent.
                 </p>
             </section>

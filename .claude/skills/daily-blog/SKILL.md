@@ -24,25 +24,56 @@ Optional argument: a topic or angle the user wants. If given, skip step 2's choi
 
 ## 2. Find the topic
 
-Our domain: DSA / coding interviews, interview prep for students and junior engineers (India is the
-main audience, so campus hiring and product-company hiring count), tech hiring news, AI in
-interviews (AI interviewers, AI cheating tools and how companies respond, take-home vs live coding),
-resume and offer season, new LeetCode-style problem trends, company interview-process changes.
+Follow the topic rules below. The audience and CTA rules (below, and before the build step) apply to everything you write.
 
-1. Run 4 to 6 `WebSearch` queries in one turn, mode "standard", e.g. "coding interview news this week",
-   "tech hiring trends <current month and year>", "AI interview cheating companies <year>",
-   "campus placement 2026 India IT hiring", "FAANG interview process change", "LeetCode contest this week".
-   Add "extended" only if standard returns stale or thin results.
-2. Prefer items from the last 7 days. Open the 2 or 3 best sources with `WebFetch` (or the `web-fetch` agent)
-   and read them; a headline alone is not enough.
-3. Shortlist 3 candidates. Score each on: (a) trending now, (b) fits our audience, (c) we can add
-   something useful (a how-to, a pattern, a practice plan), (d) not already covered in `POSTS`,
-   (e) a natural, honest tie to practising out loud.
-4. Pick one. Say in one line what you picked and why, and list the runners-up. Do not ask the user to
-   choose unless every candidate is weak; then say so and stop rather than publish filler.
+1. Run 4 to 6 `WebSearch` queries in one turn, mode "standard", all inside our domain and aimed at the last 7 days, e.g.
+   "coding interview news this week", "tech hiring <current month and year>", "<big company> interview process change",
+   "campus placement 2026 India IT hiring", "AI interview cheating companies <year>", "LeetCode contest this week".
+   Add queries that show discussion: "reddit cscareerquestionsindia <topic>", "hacker news <topic>". Use "extended" only if
+   standard returns stale or thin results.
+2. Open the 2 or 3 best sources (the `web-fetch` agent, one per URL, asking for specific facts, dates and quotes) and read
+   them; a headline alone is never enough. Collect the trend evidence (Gate 2).
+3. Shortlist 3 candidates that pass Gate 1. Score each on: recency and evidence of trending, how many of our audience it
+   affects right now, searchable phrase, what useful method or example we can add, not already covered in `POSTS`,
+   an honest tie to practising out loud.
+4. Pick one. Say in one line what you picked and why, show the trend evidence, and list the runners-up. Do not ask the
+   user to choose unless every candidate is weak; then say so and stop rather than publish filler.
 
-Skip a topic when it is: politics or anything unrelated to hiring and prep, a rumour with one source,
-a layoff story about a named person, or something that needs medical, legal or financial advice.
+Also skip a topic that is a one-source rumour, a layoff story about a named person, or needs medical, legal or
+financial advice.
+
+### Topic rules: in our domain AND trending right now
+
+A topic must pass BOTH gates, or it is not used.
+
+**Gate 1, in domain.** Directly about coding interviews, DSA, interview prep, software-engineer hiring, campus or
+off-campus hiring (India first), AI in technical interviews, or a company's interview-process change. A viral story
+outside this domain (general AI news, celebrity tech, politics, layoff gossip) is skipped, however big it is.
+
+**Gate 2, trending now, with evidence.**
+- (a) At least one source dated in the last 7 days, ideally the last 72 hours.
+- (b) At least 2 independent outlets, or one primary source (a company statement, an official post, a dataset).
+- (c) Signs that people are discussing it: results from Reddit (r/cscareerquestionsindia, r/csMajors, r/leetcode,
+  r/developersIndia), Hacker News, LinkedIn or X posts, or a cluster of news coverage.
+Write down the evidence in one line per point. Never call a topic "viral" without it; say "covered by X and Y
+in the last N days, discussed on Z". If nothing passes within 7 days, widen to 30 days ONCE and say so. If still
+nothing, stop and tell the user. Do not fall back to an evergreen or off-domain post.
+
+**Reach.** Prefer the candidate that the most readers of our audience are affected by right now, and whose natural
+search phrase people actually type (for example a company name plus "interview" plus the new thing). Put that phrase
+in the title and an H2. The post must add something the sources do not: a method, a worked example, a plan.
+
+### Audience
+
+Write for: final-year CS students, fresh graduates and engineers with 0 to 3 years of experience who are preparing
+for product-company and FAANG-style coding interviews, mainly in India, reading in English. They are short on time,
+anxious, price-sensitive, and want a plan they can start tonight.
+- Lead with the reader's problem or question. Use their words in the title and headings (what they would type into Google).
+- Give India-relevant context where it exists (campus drives, off-campus hiring, IT-services versus product companies)
+  and say plainly when something is US-only.
+- No staff-level, management or senior system-design content. Keep examples at their level (arrays, strings, hash maps,
+  two pointers, binary search, basic trees and graphs).
+- No jargon without a one-line everyday explanation.
 
 ## 3. Write the post
 
@@ -63,8 +94,8 @@ Structure (in this order, adapt to the topic):
 7. A common-mistakes list (about 7 items), a short honest section on rules and ethics when relevant.
 8. A 7-day practice plan or "what to do this week" list.
 9. FAQ (5 to 6 questions, visible and in JSON-LD from one array), then Sources.
-Use 8 to 11 `<h2>`s. At most 3 CTAs. Set `readTime` honestly: prose words divided by 200, rounded, "~N min read".
-Write for a student who has an interview soon: concrete, plain, no hype.
+Use 8 to 11 `<h2>`s. CTAs: follow the CTA rules (at most one mid-article CTA, plus the closing band). Set `readTime` honestly: prose words divided by 200, rounded, "~N min read".
+Write for the audience defined above: concrete, plain, no hype.
 
 Voice (this is the house style, apply it to the whole post):
 - Plain words. Short sentences. If a jargon term is needed, explain it the first time in one everyday
@@ -97,6 +128,26 @@ Honesty rules (these are not optional):
 - Do not name or judge private individuals. Companies are fine when stated from sources.
 - If the post includes code (patterns, snippets), run or reason it through and make sure it is correct.
 
+### CTA rules (to the point)
+
+- One goal: get the right reader to try a free mock interview (`/start-interview`). Use `/pricing` only when the
+  post is about cost or plans.
+- At most 2 calls to action per article: one right after the reader has learned a method (the moment of intent), and
+  one at the end. None in the opening paragraphs or before the first real value.
+- Button or link text = verb + outcome, 2 to 5 words, specific ("Start a free mock", "Try this out loud"). Never
+  "Click here", "Learn more", "Submit" or hype.
+- One lead line of 20 words or fewer that ties to what they just read and names the next step ("You just traced a bug
+  on paper. Do it out loud in a 15-minute mock."). Add at most one fact line about the free plan, taken from
+  `CLAUDE.md`. No slogans, guilt, urgency, fake scarcity, or promises of results.
+- One primary button per call to action; a second link only when it serves a different need (pricing).
+- Tone: the lead line gets a light dose of the house sarcasm, one dry quip at most, aimed at the situation or at
+  ourselves, never at the reader ("Reading about bugs is cute. Finding one out loud, with a timer, is the interview.").
+  The button text stays plain and clear. The quip must never hide the next step or make a claim about results.
+- Every call to action carries its tracking (`data-track` on the site, UTM parameters on Medium).
+
+The closing band in `PostLayout` is the end call to action. If its fixed wording breaks these rules for this post, say so in
+your final message (do not edit `PostLayout` yourself).
+
 ## 4. Build the page
 
 Slug: lowercase, hyphenated, 3 to 6 words, includes the main keyword, no date in it.
@@ -117,7 +168,7 @@ Slug: lowercase, hyphenated, 3 to 6 words, includes the main keyword, no date in
    - Images: see "Images" below. Do not hotlink or download photos from the web.
 2. CTAs that lead into the app must carry tracking:
    `data-track="cta_click" data-track-where="blog_<short_slug>_<position>"` (positions like `top`, `mid`,
-   `bottom`). Use at most 3 CTAs, pointing to `/start-interview` or `/pricing`.
+   `bottom`). At most one CTA in the body, placed after a method (never above the first real value); the closing band is the other. Point to `/start-interview` (or `/pricing` only for cost posts).
 3. Add the post to the TOP of `POSTS` in `app/blog/page.tsx` (newest first): `slug`, `tag`, `title`,
    `blurb` (one sentence), `meta` ("N min read · Dec 16, 2026" style using today's date).
 4. Add `{ path: "/blog/<slug>", changeFrequency: "monthly", priority: 0.7 }` to `app/sitemap.ts`.

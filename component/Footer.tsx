@@ -40,8 +40,9 @@ export default function Footer() {
           <nav className="flex flex-wrap justify-center gap-6 text-sm">
             <FooterLink href="/" rel="home">Home</FooterLink>
             <FooterLink href="/pricing">Pricing</FooterLink>
+            <FooterLink href="/blog">Blog</FooterLink>
             <FooterLink href="/about">About Us</FooterLink>
-            <FooterLink href="/terms-of-service">Terms of Service</FooterLink>
+            <FooterLink href="/terms">Terms of Service</FooterLink>
             <FooterLink href="/privacy-policy">Privacy Policy</FooterLink>
             <FooterLink href="/contact">Contact</FooterLink>
           </nav>

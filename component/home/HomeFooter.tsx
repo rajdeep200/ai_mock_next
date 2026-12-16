@@ -15,6 +15,7 @@ export default function HomeFooter() {
         <nav aria-label="Footer">
           <Link href="/" rel="home">Home</Link>
           <Link href="/pricing">Pricing</Link>
+          <Link href="/blog">Blog</Link>
           <Link href="/about">About Us</Link>
           <Link href="/terms">Terms of Service</Link>
           <Link href="/privacy-policy">Privacy Policy</Link>

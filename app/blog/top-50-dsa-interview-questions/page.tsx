@@ -1,86 +1,28 @@
-// app/blog/top-50-dsa-interview-questions/page.tsx
+import Link from "next/link";
 import Script from "next/script";
 import type { Metadata } from "next";
+import PostLayout from "@/component/blog/PostLayout";
 
-/** ─────────── THEME (black bg friendly) ─────────── */
-const TEXT = "#E6F6EC";
-const TEXT_MUTED = "#A7CDB8";
-const HEADING = "#F1FFF7";
-const CODE_BG = "#0B1020";
-const CODE_TEXT = "#E7F5FF";
-const HR = "#132019";
-const ACCENT = "#22C55E";
-const ACCENT_HOVER = "#16A34A";
-
-/** ─────────── Tiny presentational components (server-safe) ─────────── */
-function CTA({
-  label,
-  href,
-  variant = "primary",
-}: {
+/** ─────────── Small presentational helpers (server-safe; styles live in site.css) ─────────── */
+function CTA({ label, href, variant = "primary", where }: {
   label: string;
   href: string;
   variant?: "primary" | "secondary" | "ghost";
+  where: string; // names the button in analytics, e.g. blog_top50_top
 }) {
-  const base: React.CSSProperties = {
-    display: "inline-flex",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 8,
-    borderRadius: 14,
-    padding: "10px 16px",
-    fontWeight: 700,
-    textDecoration: "none",
-    border: "1px solid transparent",
-    boxShadow: "0 8px 30px rgba(0,0,0,0.25)",
-  };
-  const styles: Record<string, React.CSSProperties> = {
-    primary: { background: ACCENT, color: "#06260F" },
-    secondary: { background: "#0F1512", color: TEXT, borderColor: "#1C2A22" },
-    ghost: { background: "transparent", color: ACCENT, borderColor: ACCENT },
-  };
   return (
-    <a href={href} style={{ ...base, ...(styles[variant] || styles.primary) }}>
+    <Link href={href} className={`btn sm${variant === "primary" ? "" : " ghost"}`} data-track="cta_click" data-track-where={where}>
       {label}
-    </a>
+    </Link>
   );
 }
 
 function Callout({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div
-      style={{
-        margin: "1.25rem 0",
-        borderRadius: 16,
-        border: `1px solid #1C2A22`,
-        background: "linear-gradient(180deg, rgba(34,197,94,0.05), rgba(34,197,94,0.02))",
-        padding: 18,
-      }}
-    >
-      <div style={{ fontWeight: 800, marginBottom: 8, color: ACCENT, letterSpacing: 0.2 }}>
-        {title}
-      </div>
-      <div style={{ fontSize: 15, lineHeight: 1.7, color: TEXT }}>{children}</div>
-    </div>
-  );
-}
-
-function Badge({ children }: { children: React.ReactNode }) {
-  return (
-    <span
-      style={{
-        display: "inline-block",
-        borderRadius: 999,
-        border: `1px solid ${ACCENT}`,
-        background: "rgba(34,197,94,0.12)",
-        color: "#9BF2BA",
-        padding: "2px 10px",
-        fontSize: 12,
-        fontWeight: 800,
-      }}
-    >
+    <div className="callout">
+      <b>{title}</b>
       {children}
-    </span>
+    </div>
   );
 }
 
@@ -128,34 +70,40 @@ export const metadata: Metadata = {
   authors: [{ name: "MockQube Team", url: "https://www.mockqube.com/about" }],
 };
 
+const FAQ: { q: string; a: string }[] = [
+  { q: "What’s the most important part of a DSA interview?", a: "Pattern recognition and communication. State your plan, justify the data structure, and give time/space before coding." },
+  { q: "How many problems should I practice daily?", a: "Quality over quantity. Aim for 3–5 focused problems across 1–2 patterns and review mistakes deeply." },
+  { q: "How do I simulate a realistic interview?", a: "Use a 30–45 minute timed session, think-aloud, and use a rubric. Then review with a mentor or MockQube." },
+  { q: "I’m weak at DP—where do I start?", a: "Start with Climbing Stairs, House Robber, and Coin Change. Define state, transitions, and base cases." },
+  { q: "What should I do after solving?", a: "Write down pattern, invariants, and edge cases you missed. Re-solve after 48 hours without looking." },
+];
+
 /** ─────────── Page ─────────── */
 export default function Page() {
   const updated = "2025-09-14";
 
   return (
-    <article
-      style={{
-        maxWidth: 900,
-        margin: "0 auto",
-        padding: "2.25rem 1rem 3rem",
-        lineHeight: 1.8,
-        color: TEXT,
-      }}
+    <PostLayout
+      title="Top 50 Most Common DSA Interview Questions & Patterns"
+      tag="DSA guide"
+      dateISO={updated}
+      dateLabel="Updated Sep 14, 2025"
+      readTime="~12 min read"
+      endWhere="blog_top50_end"
     >
-      {/* server-safe CSS for links (no JSX styles) */}
-      <style>{`
-        a.blog-link { color: #5BE08E; text-decoration: underline; }
-        a.blog-link:hover { color: #89F0B0; }
-        .kbd {
-          padding: 2px 6px;
-          border-radius: 6px;
-          border: 1px solid #1C2A22;
-          background: #0F1512;
-          color: ${TEXT};
-          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-          font-size: 12px;
-        }
-      `}</style>
+      {/* top CTA */}
+      <p className="acts" style={{ marginTop: 0 }}>
+        <CTA label="Start a free mock interview" href="/start-interview" where="blog_top50_top" />
+      </p>
+
+      <p className="lead">
+        <strong>Summary:</strong> This guide focuses on <strong>patterns</strong> (sliding window,
+        two pointers, hashing, stacks, binary search, trees, graphs, heaps/greedy, DP) and maps them
+        to the <strong>50 most common DSA interview questions</strong>. You’ll get{" "}
+        <strong>Big-O hints</strong>, compact <strong>code snippets</strong>, an{" "}
+        <strong>evaluation rubric</strong>, and a <strong>7-day plan</strong> to convert studying
+        into results.
+      </p>
 
       {/* JSON-LD: BlogPosting */}
       <Script
@@ -193,9 +141,10 @@ export default function Page() {
             "@type": "BreadcrumbList",
             itemListElement: [
               { "@type": "ListItem", position: 1, name: "Home", item: "https://www.mockqube.com/" },
+              { "@type": "ListItem", position: 2, name: "Blog", item: "https://www.mockqube.com/blog" },
               {
                 "@type": "ListItem",
-                position: 2,
+                position: 3,
                 name: "Top 50 Most Common DSA Interview Questions & Patterns",
               },
             ],
@@ -203,104 +152,70 @@ export default function Page() {
         }}
       />
 
-      {/* Title + meta */}
-      <h1
-        style={{
-          fontSize: 34,
-          fontWeight: 900,
-          lineHeight: 1.2,
-          marginBottom: 8,
-          color: HEADING,
-        }}
-      >
-        Top 50 Most Common DSA Interview Questions &amp; Patterns
-      </h1>
-
-      <div style={{ fontSize: 14, color: TEXT_MUTED, marginBottom: 16 }}>
-        Last updated: <time dateTime={updated}>September 14, 2025</time> · ~12 min read
-      </div>
-
-      <p style={{ margin: "12px 0 20px" }}>
-        <CTA
-          label="Start a free mock interview"
-          href="/start-interview"
-        />
-      </p>
-
-      {/* Summary */}
-      <p>
-        <strong>Summary:</strong> This guide focuses on <strong>patterns</strong> (sliding window,
-        two pointers, hashing, stacks, binary search, trees, graphs, heaps/greedy, DP) and maps them
-        to the <strong>50 most common DSA interview questions</strong>. You’ll get{" "}
-        <strong>Big-O hints</strong>, compact <strong>code snippets</strong>, an{" "}
-        <strong>evaluation rubric</strong>, and a <strong>7-day plan</strong> to convert studying
-        into results.
-      </p>
-
       <Callout title="Table of Contents">
         <ol>
           <li>
-            <a className="blog-link" href="#key-takeaways">
+            <a href="#key-takeaways">
               Key takeaways
             </a>
           </li>
           <li>
-            <a className="blog-link" href="#patterns-cheat-sheet">
+            <a href="#patterns-cheat-sheet">
               Patterns cheat sheet
             </a>
           </li>
           <li>
-            <a className="blog-link" href="#arrays-sliding-window">
+            <a href="#arrays-sliding-window">
               Arrays & Sliding Window (1–12)
             </a>
           </li>
           <li>
-            <a className="blog-link" href="#stack-monotonic">
+            <a href="#stack-monotonic">
               Stack & Monotonic Stack (13–18)
             </a>
           </li>
           <li>
-            <a className="blog-link" href="#binary-search">
+            <a href="#binary-search">
               Binary Search & Order Statistics (19–23)
             </a>
           </li>
           <li>
-            <a className="blog-link" href="#hashing-prefix">
+            <a href="#hashing-prefix">
               Hashing & Prefix (24–27)
             </a>
           </li>
           <li>
-            <a className="blog-link" href="#trees">
+            <a href="#trees">
               Trees (28–33)
             </a>
           </li>
           <li>
-            <a className="blog-link" href="#graphs">
+            <a href="#graphs">
               Graphs (34–39)
             </a>
           </li>
           <li>
-            <a className="blog-link" href="#heaps-greedy">
+            <a href="#heaps-greedy">
               Heaps / Greedy / Intervals (40–44)
             </a>
           </li>
           <li>
-            <a className="blog-link" href="#dynamic-programming">
+            <a href="#dynamic-programming">
               Dynamic Programming (45–50)
             </a>
           </li>
           <li>
-            <a className="blog-link" href="#evaluation-rubric">
+            <a href="#evaluation-rubric">
               Evaluation rubric
             </a>
           </li>
           <li>
-            <a className="blog-link" href="#seven-day-plan">
+            <a href="#seven-day-plan">
               7-day plan
             </a>
           </li>
           <li>
-            <a className="blog-link" href="#faq">
+            <a href="#faq">
               FAQ
             </a>
           </li>
@@ -308,7 +223,7 @@ export default function Page() {
       </Callout>
 
       {/* Key takeaways */}
-      <h2 id="key-takeaways" style={{ color: HEADING }}>Key takeaways</h2>
+      <h2 id="key-takeaways">Key takeaways</h2>
       <ul>
         <li>
           Think in <strong>patterns</strong>, not problems. Say your plan before coding.
@@ -325,10 +240,10 @@ export default function Page() {
         </li>
       </ul>
 
-      <hr style={{ borderColor: HR, opacity: 0.6 }} />
+      <hr />
 
       {/* Patterns cheat sheet */}
-      <h2 id="patterns-cheat-sheet" style={{ color: HEADING }}>Patterns Cheat Sheet</h2>
+      <h2 id="patterns-cheat-sheet">Patterns Cheat Sheet</h2>
       <ul>
         <li>
           <strong>Two Pointers / Sliding Window</strong> → subarray/substring, dedup,
@@ -364,10 +279,10 @@ export default function Page() {
         </li>
       </ul>
 
-      <hr style={{ borderColor: HR, opacity: 0.6 }} />
+      <hr />
 
       {/* Arrays & Sliding Window (1–12) */}
-      <h2 id="arrays-sliding-window" style={{ color: HEADING }}>
+      <h2 id="arrays-sliding-window">
         1) Arrays &amp; Two Pointers / Sliding Window
       </h2>
       <ol>
@@ -386,16 +301,7 @@ export default function Page() {
       </ol>
 
       <p><strong>Example — Longest Substring Without Repeating</strong></p>
-      <pre
-        style={{
-          whiteSpace: "pre-wrap",
-          background: CODE_BG,
-          color: CODE_TEXT,
-          padding: 16,
-          borderRadius: 8,
-          overflowX: "auto",
-        }}
-      >
+      <pre>
         {`function lengthOfLongestSubstring(s: string): number {
   const seen = new Map<string, number>();
   let left = 0, ans = 0;
@@ -410,18 +316,19 @@ export default function Page() {
 // Time: O(n) | Space: O(min(n, Σ))`}
       </pre>
 
-      <p style={{ margin: "12px 0 20px" }}>
+      <p className="acts">
         <CTA
           variant="secondary"
           label="Practice these now on MockQube"
           href="/start-interview"
+          where="blog_top50_after_sliding_window"
         />
       </p>
 
-      <hr style={{ borderColor: HR, opacity: 0.6 }} />
+      <hr />
 
       {/* Stack & Monotonic (13–18) */}
-      <h2 id="stack-monotonic" style={{ color: HEADING }}>
+      <h2 id="stack-monotonic">
         2) Stack &amp; Monotonic Stack
       </h2>
       <ol start={13}>
@@ -434,16 +341,7 @@ export default function Page() {
       </ol>
 
       <p><strong>Example — Valid Parentheses</strong></p>
-      <pre
-        style={{
-          whiteSpace: "pre-wrap",
-          background: CODE_BG,
-          color: CODE_TEXT,
-          padding: 16,
-          borderRadius: 8,
-          overflowX: "auto",
-        }}
-      >
+      <pre>
         {`function isValid(s: string): boolean {
   const st: string[] = [];
   const pair: Record<string,string> = {")":"(","]":"[","}":"{"};
@@ -458,10 +356,10 @@ export default function Page() {
 }`}
       </pre>
 
-      <hr style={{ borderColor: HR, opacity: 0.6 }} />
+      <hr />
 
       {/* Binary Search (19–23) */}
-      <h2 id="binary-search" style={{ color: HEADING }}>
+      <h2 id="binary-search">
         3) Binary Search &amp; Order Statistics
       </h2>
       <ol start={19}>
@@ -473,16 +371,7 @@ export default function Page() {
       </ol>
 
       <p><strong>Example — Answer-space Binary Search</strong></p>
-      <pre
-        style={{
-          whiteSpace: "pre-wrap",
-          background: CODE_BG,
-          color: CODE_TEXT,
-          padding: 16,
-          borderRadius: 8,
-          overflowX: "auto",
-        }}
-      >
+      <pre>
         {`function feasible(mid: number, arr: number[], h: number): boolean {
   let hours = 0;
   for (const x of arr) hours += Math.ceil(x / mid);
@@ -498,10 +387,10 @@ function minEatingSpeed(piles: number[], h: number): number {
 }`}
       </pre>
 
-      <hr style={{ borderColor: HR, opacity: 0.6 }} />
+      <hr />
 
       {/* Hashing & Prefix (24–27) */}
-      <h2 id="hashing-prefix" style={{ color: HEADING }}>
+      <h2 id="hashing-prefix">
         4) Hashing &amp; Prefix
       </h2>
       <ol start={24}>
@@ -511,10 +400,10 @@ function minEatingSpeed(piles: number[], h: number): number {
         <li>Two Sum II (sorted) — <em>O(n), O(1)</em></li>
       </ol>
 
-      <hr style={{ borderColor: HR, opacity: 0.6 }} />
+      <hr />
 
       {/* Trees (28–33) */}
-      <h2 id="trees" style={{ color: HEADING }}>
+      <h2 id="trees">
         5) Trees (BST/BT) — DFS/BFS
       </h2>
       <ol start={28}>
@@ -527,16 +416,7 @@ function minEatingSpeed(piles: number[], h: number): number {
       </ol>
 
       <p><strong>Example — Validate BST</strong></p>
-      <pre
-        style={{
-          whiteSpace: "pre-wrap",
-          background: CODE_BG,
-          color: CODE_TEXT,
-          padding: 16,
-          borderRadius: 8,
-          overflowX: "auto",
-        }}
-      >
+      <pre>
         {`type N = { val: number; left: N|null; right: N|null } | null;
 function isValidBST(root: N, low: number = -Infinity, high: number = Infinity): boolean {
   if (!root) return true;
@@ -545,10 +425,10 @@ function isValidBST(root: N, low: number = -Infinity, high: number = Infinity): 
 }`}
       </pre>
 
-      <hr style={{ borderColor: HR, opacity: 0.6 }} />
+      <hr />
 
       {/* Graphs (34–39) */}
-      <h2 id="graphs" style={{ color: HEADING }}>
+      <h2 id="graphs">
         6) Graphs — BFS/DFS/Toposort/Union-Find
       </h2>
       <ol start={34}>
@@ -561,16 +441,7 @@ function isValidBST(root: N, low: number = -Infinity, high: number = Infinity): 
       </ol>
 
       <p><strong>Example — Course Schedule (Kahn)</strong></p>
-      <pre
-        style={{
-          whiteSpace: "pre-wrap",
-          background: CODE_BG,
-          color: CODE_TEXT,
-          padding: 16,
-          borderRadius: 8,
-          overflowX: "auto",
-        }}
-      >
+      <pre>
         {`function canFinish(n: number, prereq: number[][]): boolean {
   const indeg = Array(n).fill(0);
   const g: number[][] = Array.from({length:n},()=>[]);
@@ -587,10 +458,10 @@ function isValidBST(root: N, low: number = -Infinity, high: number = Infinity): 
 }`}
       </pre>
 
-      <hr style={{ borderColor: HR, opacity: 0.6 }} />
+      <hr />
 
       {/* Heaps / Greedy (40–44) */}
-      <h2 id="heaps-greedy" style={{ color: HEADING }}>
+      <h2 id="heaps-greedy">
         7) Heaps / Greedy / Intervals
       </h2>
       <ol start={40}>
@@ -602,16 +473,7 @@ function isValidBST(root: N, low: number = -Infinity, high: number = Infinity): 
       </ol>
 
       <p><strong>Example — Min-Heap sketch</strong></p>
-      <pre
-        style={{
-          whiteSpace: "pre-wrap",
-          background: CODE_BG,
-          color: CODE_TEXT,
-          padding: 16,
-          borderRadius: 8,
-          overflowX: "auto",
-        }}
-      >
+      <pre>
         {`class MinHeap {
   private a: number[] = [];
   private up(i:number){while(i>0){const p=(i-1)>>1;if(this.a[p]<=this.a[i])break;[this.a[p],this.a[i]]=[this.a[i],this.a[p]];i=p;}}
@@ -628,10 +490,10 @@ function findKthLargest(nums:number[], k:number): number {
 }`}
       </pre>
 
-      <hr style={{ borderColor: HR, opacity: 0.6 }} />
+      <hr />
 
       {/* DP (45–50) */}
-      <h2 id="dynamic-programming" style={{ color: HEADING }}>
+      <h2 id="dynamic-programming">
         8) Dynamic Programming
       </h2>
       <ol start={45}>
@@ -644,16 +506,7 @@ function findKthLargest(nums:number[], k:number): number {
       </ol>
 
       <p><strong>Example — Coin Change</strong></p>
-      <pre
-        style={{
-          whiteSpace: "pre-wrap",
-          background: CODE_BG,
-          color: CODE_TEXT,
-          padding: 16,
-          borderRadius: 8,
-          overflowX: "auto",
-        }}
-      >
+      <pre>
         {`function coinChange(coins: number[], amount: number): number {
   const dp = Array(amount+1).fill(Infinity);
   dp[0] = 0;
@@ -666,10 +519,10 @@ function findKthLargest(nums:number[], k:number): number {
 }`}
       </pre>
 
-      <hr style={{ borderColor: HR, opacity: 0.6 }} />
+      <hr />
 
       {/* Rubric */}
-      <h2 id="evaluation-rubric" style={{ color: HEADING }}>
+      <h2 id="evaluation-rubric">
         Evaluation Rubric (what interviewers look for)
       </h2>
       <ul>
@@ -693,22 +546,23 @@ function findKthLargest(nums:number[], k:number): number {
         </li>
       </ul>
 
-      <p style={{ marginTop: "0.75rem" }}>
-        <Badge>Pro tip</Badge>&nbsp; Use <span className="kbd">15–30m</span> sprints. If stuck ~2
+      <p>
+        <span className="tip">Pro tip</span> Use <span className="kbd">15–30m</span> sprints. If stuck ~2
         minutes, shrink the example or consider an alternative pattern.
       </p>
 
-      <p style={{ margin: "12px 0 20px" }}>
+      <p className="acts">
         <CTA
           label="Try a timed mock interview → Free"
           href="/start-interview"
+          where="blog_top50_after_rubric"
         />
       </p>
 
-      <hr style={{ borderColor: HR, opacity: 0.6 }} />
+      <hr />
 
       {/* 7-day plan */}
-      <h2 id="seven-day-plan" style={{ color: HEADING }}>
+      <h2 id="seven-day-plan">
         Suggested Practice Flow (7-Day Plan)
       </h2>
       <p>
@@ -729,13 +583,20 @@ function findKthLargest(nums:number[], k:number): number {
         <CTA
           label="Start your first mock now"
           href="/start-interview"
+          where="blog_top50_after_plan"
         />
       </p>
 
-      <hr style={{ borderColor: HR, opacity: 0.6 }} />
+      <hr />
 
       {/* JSON-LD: FAQPage */}
-      <h2 id="faq" style={{ color: HEADING, marginTop: 24 }}>FAQ</h2>
+      <h2 id="faq">FAQ</h2>
+      {FAQ.map((f) => (
+        <details key={f.q}>
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
       <Script
         id="faq-ld"
         type="application/ld+json"
@@ -743,70 +604,26 @@ function findKthLargest(nums:number[], k:number): number {
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "FAQPage",
-            mainEntity: [
-              {
-                "@type": "Question",
-                name: "What’s the most important part of a DSA interview?",
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text:
-                    "Pattern recognition and communication. State your plan, justify the data structure, and give time/space before coding.",
-                },
-              },
-              {
-                "@type": "Question",
-                name: "How many problems should I practice daily?",
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text:
-                    "Quality over quantity. Aim for 3–5 focused problems across 1–2 patterns and review mistakes deeply.",
-                },
-              },
-              {
-                "@type": "Question",
-                name: "How do I simulate a realistic interview?",
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text:
-                    "Use a 30–45 minute timed session, think-aloud, and use a rubric. Then review with a mentor or MockQube.",
-                },
-              },
-              {
-                "@type": "Question",
-                name: "I’m weak at DP—where do I start?",
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text:
-                    "Start with Climbing Stairs, House Robber, and Coin Change. Define state, transitions, and base cases.",
-                },
-              },
-              {
-                "@type": "Question",
-                name: "What should I do after solving?",
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text:
-                    "Write down pattern, invariants, and edge cases you missed. Re-solve after 48 hours without looking.",
-                },
-              },
-            ],
+            mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
           }),
         }}
       />
 
-      <p style={{ fontSize: 14, color: TEXT_MUTED, marginTop: 12 }}>
+      <p className="muted">
         Continue learning:{" "}
-        <a className="blog-link" href="/blog/what-is-mockqube">
+        <a href="/blog/what-is-mockqube">
           What is MockQube
         </a>{" "}
         ·{" "}
-        <a className="blog-link" href="/pricing">
+        <a href="/pricing">
           Pricing
         </a>
-        {/* <a className="blog-link" href="/blog">
+        {" "}
+        ·{" "}
+        <a href="/blog">
           More blog posts
-        </a> */}
+        </a>
       </p>
-    </article>
+        </PostLayout>
   );
 }

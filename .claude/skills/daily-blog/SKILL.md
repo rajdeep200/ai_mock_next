@@ -46,8 +46,8 @@ a layoff story about a named person, or something that needs medical, legal or f
 
 ## 3. Write the post
 
-Length: a real, long-form blog post. Aim for 2,500 to 3,500 words of prose (code blocks not counted),
-never under 2,000. Short posts are a failure, not a style. Length must come from substance, never padding:
+Length: a real, long-form blog post. Minimum 2,600 words of prose (code blocks not counted); aim for 2,800 to 3,500,
+never under 2,600. Short posts are a failure, not a style. Length must come from substance, never padding:
 more worked examples, a step-by-step method, common mistakes, a sample exchange, a practice plan, and a fuller FAQ.
 Do not add unverified facts to reach a word count.
 
@@ -146,8 +146,8 @@ Every post gets a generated cover, made in code (no stock photos, no AI art, no 
 
 ## 5. Verify (all must pass before committing)
 
-1. `npx tsc --noEmit` is clean, and the rendered prose (code blocks excluded) is at least 2,000 words: count it from the
-   fetched HTML with a small Node script. Under that, expand with substance and re-check.
+1. `npx tsc --noEmit` is clean, and the rendered prose (code blocks excluded) is at least 2,600 words: count it from the
+   fetched HTML with a small Node script. Under 2,600, expand with substance and re-check; do not publish a shorter post.
 2. Start the dev server on a free port (background), then check `/blog/<slug>` and `/blog`:
    status 200, the `<title>`, the canonical link, the JSON-LD parses as JSON, the post appears on the
    index, and `/sitemap.xml` lists it. Use `curl` and a small Node script; stop the server afterwards.

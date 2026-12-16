@@ -62,6 +62,8 @@ sitemap/robots, OG image generation) is also part of the app — this is a live 
 | `RESEND_WEBHOOK_SECRET` | `app/api/webhooks/resend` | Svix signing secret (`whsec_...`) from Resend's webhook page. Unset: the route answers 503 |
 | `UNSUBSCRIBE_SECRET` | `lib/email/suppress.ts` | signs unsubscribe links; falls back to `CRON_SECRET`. Never rotate casually: old links stop working |
 | `EMAIL_POSTAL_ADDRESS` | `lib/email/config.ts` | postal address printed in marketing email footers (CAN-SPAM). Marketing email is not sent while it is unset |
+| `NEXT_PUBLIC_POSTHOG_KEY` | `lib/analytics/config.ts` | PostHog project token (public, build-time). Unset: analytics is completely off (leave it out of local `.env` so dev doesn't send events) |
+| `POSTHOG_HOST` | `lib/analytics/config.ts` | optional server-side host, default `https://eu.i.posthog.com` |
 | `KEEP_LOGS` | `next.config.ts` | if `"1"`, keep `console.*` in production builds (otherwise all but `error`/`warn` are stripped) |
 
 `NEXT_PUBLIC_ENC_KEY` is **no longer used** (the encrypted `/api/interview` route and `lib/crypto.ts` callers
@@ -265,6 +267,14 @@ plan whose `planRenewsAt` has passed as `free`; always use it (or `getUserPlan`)
 - Suppression list (`models/EmailSuppression.ts`, `lib/email/suppress.ts`): one row per lowercase address, reason `unsubscribed` | `bounced` | `complained`. `sendEmail` checks it before claiming a key: `unsubscribed` blocks marketing only, `bounced`/`complained` block everything. A bounce never gets downgraded to an unsubscribe. Marketing email carries `List-Unsubscribe` + one-click headers and a footer link.
 - Unsubscribe: signed, non-expiring token (`/unsubscribe?token=` confirm page, POST `/api/unsubscribe`; GET never unsubscribes, so link scanners can't). Bounces/complaints: `POST /api/webhooks/resend` verifies the Svix signature (`providers/resend-webhook.ts`, the only Resend-shaped parser) and calls `suppressAddress`. In Resend subscribe the webhook to `email.bounced` and `email.complained`; transient bounces are ignored.
 - Planned, not built: a preferences page beyond one-click unsubscribe, SES webhook (SNS) parser.
+
+### Analytics (PostHog, EU cloud)
+- Off unless `NEXT_PUBLIC_POSTHOG_KEY` is set. Browser: `component/analytics/PostHogProvider.tsx` (mounted in `app/layout.tsx`) loads `posthog-js` when the page is idle, through our own `/ingest` proxy (`next.config.ts` rewrites; `middleware.ts` skips `/ingest`) so ad blockers rarely stop it. No cookies (localStorage), `autocapture` off, `respect_dnt` on, `person_profiles: identified_only`.
+- Consent: `GET /api/region` says whether the visitor is in the EU/EEA/UK/CH (Vercel's `x-vercel-ip-country`; unknown counts as yes). Those visitors see `ConsentBanner` first (choice kept in localStorage `mq-analytics-consent`); everyone else starts straight away.
+- Session replay runs only on `REPLAY_PATHS` (marketing pages), with every input masked; never on `/interview` or feedback pages. Signed-in users are `identify()`-ed with the Clerk id only (no name or email).
+- Browser events: `track(name, props)` from `lib/analytics/client.ts` (queues until PostHog is ready, drops if declined). Server-rendered buttons use attributes instead: `data-track="cta_click" data-track-where="hero"` (every `data-track-*` becomes a property; one delegated click listener in the provider). Events today: `cta_click`, `signin_clicked`, `start_submitted`, `pricing_plan_clicked` plus automatic `$pageview`.
+- Server events: `trackServer(userId, event, props)` (`lib/analytics/server.ts`, runs in `after()`, never throws): `signed_up`, `interview_started`, `limit_hit`, `interview_completed`, `checkout_created`, `payment_succeeded`, `trial_redeemed`. Same distinct id as the browser's `identify`. Never put names, emails, transcripts or code in props.
+- `GET /api/admin/funnel?days=90` (bearer `ADMIN_API_TOKEN`): sign-up cohorts from our own data (started / finished an interview, checkout, paid), per week, with no tracking tool involved.
 
 ### Cost tracking (`lib/cost.ts`)
 Raw counts live on `InterviewSession.usage`; `estimateCost` prices them (turn model `gpt-4o-mini`, scoring

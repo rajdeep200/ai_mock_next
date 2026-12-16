@@ -1,4 +1,5 @@
 // app/api/checkout/route.ts
+import { trackServer } from "@/lib/analytics/server";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { connectToDB } from "@/lib/mongodb";
@@ -152,6 +153,7 @@ export async function POST(req: NextRequest) {
       currency,
     });
 
+    trackServer(userId, "checkout_created", { plan: planId, amount, currency });
     return NextResponse.json(
       {
         orderId,

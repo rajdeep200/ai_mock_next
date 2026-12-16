@@ -1,6 +1,7 @@
 // app/api/register/route.ts
 // Creates the signed-in user's database record on first visit. The identity comes from Clerk's session,
 // never from the request body, so nobody can register (or send a welcome email to) someone else's address.
+import { trackServer } from "@/lib/analytics/server";
 import { NextResponse } from "next/server";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { connectToDB } from "@/lib/mongodb";
@@ -41,6 +42,7 @@ export async function POST() {
 
     if (created) {
       elog("info", "register: new user created, sending welcome email", { userId });
+      trackServer(userId, "signed_up");
       await sendWelcomeEmail({ clerkId: userId, email, fullName });
     } else {
       elog("debug", "register: user already existed (race), no welcome email", { userId });

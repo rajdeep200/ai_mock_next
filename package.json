@@ -23,6 +23,8 @@
     "mongoose": "^8.17.0",
     "next": "15.5.28",
     "openai": "^5.7.0",
+    "posthog-js": "^1.462.0",
+    "posthog-node": "^6.10.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-icons": "^5.5.0",

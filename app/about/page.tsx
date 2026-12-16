@@ -124,8 +124,8 @@ export default function AboutPage() {
                     asks follow-ups, evaluates your code and communication, and turns every session into a clear next-step plan.
                 </p>
                 <div className="acts reveal d3">
-                    <Link href="/start-interview" className="btn">Start Practicing <Arrow /></Link>
-                    <Link href="/pricing" className="btn ghost">See Plans</Link>
+                    <Link href="/start-interview" className="btn" data-track="cta_click" data-track-where="about_top">Start Practicing <Arrow /></Link>
+                    <Link href="/pricing" className="btn ghost" data-track="cta_click" data-track-where="about_top_plans">See Plans</Link>
                 </div>
             </section>
 
@@ -196,8 +196,8 @@ export default function AboutPage() {
                     use MockQube to build clarity, speed, and confidence.
                 </p>
                 <div className="acts">
-                    <Link href="/start-interview" className="btn">Start Practicing <Arrow /></Link>
-                    <Link href="/pricing" className="btn ghost">See Plans</Link>
+                    <Link href="/start-interview" className="btn" data-track="cta_click" data-track-where="about_bottom">Start Practicing <Arrow /></Link>
+                    <Link href="/pricing" className="btn ghost" data-track="cta_click" data-track-where="about_bottom_plans">See Plans</Link>
                 </div>
             </section>
 

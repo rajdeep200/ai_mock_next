@@ -1,4 +1,5 @@
 // app/api/invites/redeem/route.ts
+import { trackServer } from "@/lib/analytics/server";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import mongoose from "mongoose";
@@ -169,6 +170,7 @@ export async function POST(req: NextRequest) {
 
       // After the commit, so a mail problem can never undo a redemption (sendTrialStartedEmail does not throw)
       const days = Number(done.invite.benefit.amount);
+      trackServer(clerkId, "trial_redeemed", { days });
       elog("info", "invite: redeemed, sending trial-started email", { userId: clerkId, inviteId: String(done.invite._id), days });
       await sendTrialStartedEmail({
         clerkId,

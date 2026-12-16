@@ -3,6 +3,7 @@ import { auth } from "@clerk/nextjs/server";
 import { connectToDB } from "@/lib/mongodb";
 import InterviewSession from "@/models/InterviewSession";
 import { checkCanStartInterview, recordInterviewStart } from "@/lib/usage";
+import { trackServer } from "@/lib/analytics/server";
 import { PLANS } from "@/lib/plans";
 import { z } from "zod";
 import { FOCUS_KEYS } from "@/lib/insights";
@@ -81,6 +82,7 @@ export async function POST(req: NextRequest) {
     // 🔐 enforce plan limits
     const canStart = await checkCanStartInterview(userId, duration);
     if (!canStart.ok) {
+      trackServer(userId, "limit_hit", { code: canStart.code, duration });
       return NextResponse.json(
         { error: canStart.reason, code: canStart.code },
         { status: 402 }
@@ -89,6 +91,7 @@ export async function POST(req: NextRequest) {
 
     // 🔐 topic-wise interviews are a Starter and Pro feature
     if (focus && !PLANS[canStart.planId].features.topicFocus) {
+      trackServer(userId, "limit_hit", { code: "TOPIC_LOCKED", plan: canStart.planId });
       return NextResponse.json(
         { error: "Topic-wise interviews are available on Starter and Pro.", code: "TOPIC_LOCKED" },
         { status: 402 }
@@ -108,6 +111,7 @@ export async function POST(req: NextRequest) {
 
     // 📈 record usage
     await recordInterviewStart(userId, duration);
+    trackServer(userId, "interview_started", { level, duration, plan: canStart.planId, company_given: Boolean(company), topic_chosen: Boolean(focus) });
 
     // 5. Return the session ID
     return NextResponse.json(

@@ -1,6 +1,7 @@
 // app/api/interview/summary/route.ts
 // Builds the feedback and score from the transcript the server stored, then completes the session.
 // The browser can no longer write its own feedback or score.
+import { trackServer } from "@/lib/analytics/server";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { Types } from "mongoose";
@@ -92,6 +93,7 @@ export async function POST(req: NextRequest) {
       }
     );
 
+    if (generated) trackServer(userId, "interview_completed", { percent: result.percent ?? null });
     return NextResponse.json({ feedback: result.feedback, percent: result.percent });
   } catch (e) {
     console.error("[INTERVIEW_SUMMARY_ERROR]", e);

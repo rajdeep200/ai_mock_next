@@ -15,6 +15,10 @@ const nextConfig: NextConfig = {
         : false,
   },
   pageExtensions: ["ts", "tsx", "md", "mdx"],
+  // The old voice-interview prototype at /mock-interview called an API route that no longer exists. Send old links to the home page.
+  async redirects() {
+    return [{ source: "/mock-interview", destination: "/", permanent: true }];
+  },
   // PostHog is served through our own domain (/ingest) so most ad blockers don't block it. EU cloud hosts.
   async rewrites() {
     return [

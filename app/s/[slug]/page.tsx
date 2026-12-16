@@ -43,15 +43,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         ? `Preparation: ${doc.modelPreparationPercent}% • Level: ${doc.level}`
         : `Level: ${doc.level} • Completed on ${new Date(doc.updatedAt).toDateString()}`;
 
-    const ogImageUrl = `${process.env.NEXT_PUBLIC_APP_URL}/api/og/session/${slug}`;
+    // NEXT_PUBLIC_APP_URL can end in a slash, which would give "//api/..."
+    const base = (process.env.NEXT_PUBLIC_APP_URL || "https://www.mockqube.com").replace(/\/+$/, "");
+    const ogImageUrl = `${base}/api/og/session/${slug}`;
 
     return {
         title,
         description: desc,
+        alternates: { canonical: `/s/${slug}` },
         openGraph: {
             title,
             description: desc,
-            url: `${process.env.NEXT_PUBLIC_APP_URL}/s/${slug}`,
+            url: `${base}/s/${slug}`,
             images: [{ url: ogImageUrl, width: 1200, height: 630 }],
             siteName: "MockQube",
         },

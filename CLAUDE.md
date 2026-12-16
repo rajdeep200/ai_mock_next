@@ -28,7 +28,7 @@ sitemap/robots, OG image generation) is also part of the app — this is a live 
 - **TTS**: AWS Polly (`@aws-sdk/client-polly`), returned as `audio/mpeg`.
 - **STT**: OpenAI transcription (default `gpt-4o-mini-transcribe`, falls back to `whisper-1`) via `POST /api/stt`. The browser keeps the mic open (`hooks/useVoiceCapture.ts`), a small voice detector cuts out each utterance as a 16 kHz WAV clip and uploads it. `react-speech-recognition` is no longer used by the live interview.
 - **Code editor**: Monaco (`@monaco-editor/react`), dynamically imported with SSR disabled.
-- **Charts**: `recharts` (dashboard). **3D**: `three` (landing hero cube).
+- **Charts**: `recharts` (dashboard).
 - **Payments**: Cashfree (`@cashfreepayments/cashfree-js` client SDK + REST API server-side via `lib/cashfree.ts`).
 - **Validation**: `zod` on most API routes.
 - **Content**: `@next/mdx` for blog pages (`.mdx`/`.md` under `pageExtensions`).
@@ -73,7 +73,7 @@ were replaced by `/api/interview/turn`). `lib/crypto.ts` still exists but nothin
 ## Architecture
 
 ### Routing (App Router, `app/`)
-- Public marketing: `/`, `/about`, `/pricing`, `/contact`, `/mock-interview`, `/blog/*` (MDX/TSX),
+- Public marketing: `/`, `/about`, `/pricing`, `/contact`, `/blog/*` (MDX/TSX),
   `/privacy-policy`, `/terms`, `/refund-policy`. `/home` is the signed-in launchpad.
 - **Auth-gated pages** (`middleware.ts` `isProtectedRoute`): `/home`, `/dashboard`, `/history`, `/start-interview`,
   `/interview(.*)`, `/billing(.*)`. `/sessions(.*)` is also protected. New authenticated-only pages must be added to that matcher.
@@ -291,6 +291,7 @@ model from `usage.scoreModel`, Polly standard at $4/M chars). Edit prices in `li
 - **TTS engine**: `/api/tts` hardcodes `const engine = 'standard'`, ignoring the `engine` param, `pickEngine()`
   and `POLLY_ENGINE` (the client requests `"neural"`/voice `Raveena`, but standard is what's used; `pickEngine`
   is dead code). Cost estimates assume standard pricing.
+- **SEO**: the public origin is `SITE_URL` in `lib/site.ts` (hard-coded `https://www.mockqube.com`, used by the sitemap, robots and canonicals; don't read it from env). The root layout deliberately has NO `alternates.canonical`: it would be inherited by every page. Each public page sets its own (`alternates: { canonical: "/path" }`, resolved against `metadataBase`). `app/sitemap.ts` lists public pages only (add new public pages there; never pages behind sign-in) and `app/robots.ts` disallows the private routes. Blog posts need real image/author/breadcrumb URLs in their JSON-LD (only `/mockqubelogo.png` exists as a shared image; there is no `/blog` index or RSS feed). `/mock-interview` is a permanent redirect to `/`.
 - **Level strings**: `/api/create-interview` only accepts `easy|medium|hard`; `lib/prompts.ts`
   `normalizeLevel` also tolerates other text. `ClientInterview` defaults `level` to `"Junior"` if the URL
   param is missing.

@@ -23,9 +23,6 @@ export const metadata: Metadata = {
   },
   description:
     "Ace your coding interviews with MockQube — the AI-powered mock interview partner for students and junior engineers. Practice DSA problems, get instant feedback on your code and communication, and walk into real interviews with confidence.",
-  alternates: {
-    canonical: siteUrl,
-  },
   openGraph: {
     type: 'website',
     url: siteUrl,

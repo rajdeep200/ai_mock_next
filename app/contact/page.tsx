@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import ContactForm from "./ContactForm";
 import SiteShell from "@/component/site/SiteShell";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.mockqube.com";
-const CANONICAL = `${SITE_URL}/contact-us`;
+import { SITE_URL } from "@/lib/site";
+
+const CANONICAL = `${SITE_URL}/contact`;
 export const metadata: Metadata = {
     title: "Contact Us – MockQube",
     description:

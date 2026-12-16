@@ -1,6 +1,13 @@
 // app/refund-policy/page.tsx
 import React from "react";
+import type { Metadata } from "next";
 import LegalLayout from "@/component/site/LegalLayout";
+
+export const metadata: Metadata = {
+    title: "Refund & Cancellation Policy",
+    description: "How cancellations, renewals and refunds work for MockQube's Free, Starter and Pro plans.",
+    alternates: { canonical: "/refund-policy" },
+};
 
 export default function RefundPolicy() {
     return (

@@ -14,15 +14,15 @@ export const metadata: Metadata = {
         "mock interview platform",
     ],
     alternates: {
-        canonical: "https://mockqube.com/blog/what-is-mockqube",
+        canonical: "https://www.mockqube.com/blog/what-is-mockqube",
     },
     openGraph: {
         title: "What is MockQube? | AI-Powered Mock Interviews for DSA",
         description:
             "An AI interviewer that helps you practice DSA with realistic prompts, low-latency voice, code feedback, and progress tracking.",
-        url: "https://mockqube.com/blog/what-is-mockqube",
+        url: "https://www.mockqube.com/blog/what-is-mockqube",
         siteName: "MockQube",
-        images: [{ url: "/og.png", width: 1200, height: 630, alt: "MockQube" }],
+        images: [{ url: "/mockqubelogo.png", width: 1200, height: 630, alt: "MockQube" }],
         type: "article",
     },
     twitter: {
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
         title: "What is MockQube? | AI-Powered Mock Interviews for DSA",
         description:
             "Practice coding interviews with an AI that sounds like a real interviewer. Voice + code + feedback.",
-        images: ["/og.png"],
+        images: ["/mockqubelogo.png"],
     },
 };
 
@@ -234,9 +234,8 @@ export default function WhatIsMockQubePage() {
                             {
                                 "@type": "BreadcrumbList",
                                 "itemListElement": [
-                                    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://mockqube.com/" },
-                                    { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://mockqube.com/blog" },
-                                    { "@type": "ListItem", "position": 3, "name": "What is MockQube?", "item": "https://mockqube.com/blog/what-is-mockqube" }
+                                    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.mockqube.com/" },
+                                    { "@type": "ListItem", "position": 2, "name": "What is MockQube?", "item": "https://www.mockqube.com/blog/what-is-mockqube" }
                                 ]
                             },
                             {
@@ -244,13 +243,13 @@ export default function WhatIsMockQubePage() {
                                 "headline": "What is MockQube?",
                                 "description":
                                     "MockQube is an AI-powered mock interview platform for developers to practice DSA with voice, code, and real-time feedback.",
-                                "mainEntityOfPage": "https://mockqube.com/blog/what-is-mockqube",
-                                "image": "https://mockqube.com/og.png",
+                                "mainEntityOfPage": "https://www.mockqube.com/blog/what-is-mockqube",
+                                "image": "https://www.mockqube.com/mockqubelogo.png",
                                 "author": { "@type": "Organization", "name": "MockQube" },
                                 "publisher": {
                                     "@type": "Organization",
                                     "name": "MockQube",
-                                    "logo": { "@type": "ImageObject", "url": "https://mockqube.com/mockqubelogo.png" }
+                                    "logo": { "@type": "ImageObject", "url": "https://www.mockqube.com/mockqubelogo.png" }
                                 }
                             }
                         ],

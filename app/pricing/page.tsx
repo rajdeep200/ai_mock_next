@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { bricolage, figtree } from "@/lib/fonts";
 import "./pricing.css";
@@ -7,6 +8,12 @@ import HomeFooter from "@/component/home/HomeFooter";
 import ScrollReveal from "@/component/home/ScrollReveal";
 import { Arrow } from "@/component/home/icons";
 import { PLANS } from "@/lib/plans";
+
+export const metadata: Metadata = {
+  title: "Pricing",
+  description: "MockQube plans: a free plan with 2 AI mock interviews a month, and Starter and Pro 30-day passes with more interviews, longer sessions and topic-wise practice. No auto-renewal.",
+  alternates: { canonical: "/pricing" },
+};
 
 const Yes = () => (
   <i className="y"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg></i>

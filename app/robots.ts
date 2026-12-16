@@ -1,16 +1,27 @@
 import type { MetadataRoute } from "next";
-
-const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.mockqube.com";
+import { SITE_URL } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
       allow: "/",
-      // block anything you don’t want indexed:
-      disallow: ["/api/", "/admin/"],
+      // Private or one-off pages: APIs, everything behind sign-in, and tokenised links
+      disallow: [
+        "/api/",
+        "/admin/",
+        "/home",
+        "/dashboard",
+        "/history",
+        "/sessions/",
+        "/interview",
+        "/start-interview",
+        "/billing/",
+        "/invite/",
+        "/unsubscribe",
+      ],
     },
-    sitemap: `${base}/sitemap.xml`,
-    host: base,
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
   };
 }

@@ -17,6 +17,7 @@ export default function HomeHeader() {
           <a href="#plans">Pricing</a>
           <Link href="/history">History</Link>
           <a href="#faq">FAQ</a>
+          <Link href="/blog">Blog</Link>
           <SignedOut>
             <SignInButton forceRedirectUrl="/dashboard">
               <button className="btn ghost" data-track="signin_clicked" data-track-where="header">Sign in</button>

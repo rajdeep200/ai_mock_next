@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs";
 
-type Active = "about" | "contact" | null;
+type Active = "about" | "contact" | "blog" | null;
 
 // Header for the public information pages (About, Contact, legal).
 export default function SiteHeader({ active = null }: { active?: Active }) {
@@ -19,6 +19,7 @@ export default function SiteHeader({ active = null }: { active?: Active }) {
         <nav className="main" aria-label="Main">
           <Link href="/#how">How it works</Link>
           <Link href="/pricing">Pricing</Link>
+          <Link href="/blog" className={on("blog")}>Blog</Link>
           <Link href="/about" className={on("about")}>About</Link>
           <Link href="/contact" className={on("contact")}>Contact</Link>
           <SignedOut>

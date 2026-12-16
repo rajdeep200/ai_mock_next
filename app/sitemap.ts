@@ -8,6 +8,7 @@ const pages: { path: string; changeFrequency: "weekly" | "monthly" | "yearly"; p
   { path: "/", changeFrequency: "weekly", priority: 1 },
   { path: "/pricing", changeFrequency: "monthly", priority: 0.8 },
   { path: "/about", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/blog", changeFrequency: "weekly", priority: 0.7 },
   { path: "/blog/top-50-dsa-interview-questions", changeFrequency: "monthly", priority: 0.7 },
   { path: "/blog/what-is-mockqube", changeFrequency: "monthly", priority: 0.7 },
   { path: "/contact", changeFrequency: "yearly", priority: 0.4 },

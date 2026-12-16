@@ -8,7 +8,7 @@ export default function SiteShell({
   active = null,
   children,
 }: {
-  active?: "about" | "contact" | null;
+  active?: "about" | "contact" | "blog" | null;
   children: React.ReactNode;
 }) {
   return (

@@ -113,8 +113,8 @@ Every post gets a generated cover, made in code (no stock photos, no AI art, no 
 
 1. `app/blog/<slug>/opengraph-image.tsx`: a `next/og` `ImageResponse` (`runtime = "edge"`,
    `size = { width: 1200, height: 630 }`, `contentType = "image/png"`, `alt` = the post title).
-   Style: black background, green (#22c55e) accent, the post's tag as a pill, the title in large bold
-   white text (max 3 lines; shorten the title for the image if needed), "MockQube" wordmark bottom left.
+   Style (site palette): night background #14131A, sun (#FFB43A) accent, the post’s tag as a sun pill,
+   a gradient disc (sun, blush, violet, cobalt) at the top right, the title in large bold light text (#F3F0EA) (max 3 lines; shorten the title for the image if needed), "MockQube" wordmark bottom left.
    Satori only supports flexbox and inline styles, and only the default font; every element with more
    than one child needs `display: "flex"`. Copy the approach of `app/api/og/session/[slug]` if unsure.
 2. `app/blog/<slug>/twitter-image.tsx` that re-exports from `./opengraph-image`

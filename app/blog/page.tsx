@@ -32,6 +32,15 @@ type Post = {
 // Newest first.
 const POSTS: Post[] = [
     {
+        slug: "ai-assisted-coding-interview-prep",
+        tag: "Interview news",
+        title: "Google’s AI-Assisted Coding Interview: How to Prepare",
+        blurb:
+            "Google is reportedly piloting a round where you read, debug and optimise code with Gemini. What it tests, and how to practise.",
+        meta: "~13 min read · Dec 16, 2026",
+        cover: "/blog/ai-assisted-coding-interview-prep/opengraph-image",
+    },
+    {
         slug: "top-50-dsa-interview-questions",
         tag: "DSA guide",
         title: "Top 50 Most Common DSA Interview Questions & Patterns",

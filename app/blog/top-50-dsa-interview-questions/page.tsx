@@ -1,4 +1,4 @@
-// app/blog/top-50-most-common-dsa-interview-questions-and-patterns/page.tsx
+// app/blog/top-50-dsa-interview-questions/page.tsx
 import Script from "next/script";
 import type { Metadata } from "next";
 
@@ -99,17 +99,17 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical:
-      "https://www.mockqube.com/blog/top-50-most-common-dsa-interview-questions-and-patterns",
+      "https://www.mockqube.com/blog/top-50-dsa-interview-questions",
   },
   openGraph: {
     type: "article",
-    url: "https://www.mockqube.com/blog/top-50-most-common-dsa-interview-questions-and-patterns",
+    url: "https://www.mockqube.com/blog/top-50-dsa-interview-questions",
     title: "Top 50 Most Common DSA Interview Questions & Patterns",
     description:
       "Pattern-first list of the 50 most common DSA interview questions—plus Big-O hints, code, rubrics, and a 7-day plan.",
     images: [
       {
-        url: "https://www.mockqube.com/og/dsa-top-50.png",
+        url: "https://www.mockqube.com/mockqubelogo.png",
         width: 1200,
         height: 630,
         alt: "Top 50 DSA Interview Questions – MockQube",
@@ -121,11 +121,11 @@ export const metadata: Metadata = {
     title: "Top 50 Most Common DSA Interview Questions & Patterns",
     description:
       "Pattern-first list of the 50 most common DSA interview questions—plus Big-O hints, code, rubrics, and a 7-day plan.",
-    images: ["https://www.mockqube.com/og/dsa-top-50.png"],
+    images: ["https://www.mockqube.com/mockqubelogo.png"],
     site: "@mockqube",
     creator: "@mockqube",
   },
-  authors: [{ name: "MockQube Team", url: "https://www.mockqube.com/why-mockqube" }],
+  authors: [{ name: "MockQube Team", url: "https://www.mockqube.com/about" }],
 };
 
 /** ─────────── Page ─────────── */
@@ -174,11 +174,11 @@ export default function Page() {
             publisher: {
               "@type": "Organization",
               name: "MockQube",
-              logo: { "@type": "ImageObject", url: "https://www.mockqube.com/logo.png" },
+              logo: { "@type": "ImageObject", url: "https://www.mockqube.com/mockqubelogo.png" },
             },
-            image: "https://www.mockqube.com/og/dsa-top-50.png",
+            image: "https://www.mockqube.com/mockqubelogo.png",
             mainEntityOfPage:
-              "https://www.mockqube.com/blog/top-50-most-common-dsa-interview-questions-and-patterns",
+              "https://www.mockqube.com/blog/top-50-dsa-interview-questions",
           }),
         }}
       />
@@ -193,10 +193,9 @@ export default function Page() {
             "@type": "BreadcrumbList",
             itemListElement: [
               { "@type": "ListItem", position: 1, name: "Home", item: "https://www.mockqube.com/" },
-              { "@type": "ListItem", position: 2, name: "Blog", item: "https://www.mockqube.com/blog" },
               {
                 "@type": "ListItem",
-                position: 3,
+                position: 2,
                 name: "Top 50 Most Common DSA Interview Questions & Patterns",
               },
             ],

@@ -1,30 +1,23 @@
 // app/sitemap.ts
+// Only public pages that search engines can actually open. Pages behind sign-in (/interview, /start-interview,
+// /history, /dashboard ...) redirect to the sign-in screen, so listing them would only waste crawl budget.
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site";
 
-const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.mockqube.com";
+const pages: { path: string; changeFrequency: "weekly" | "monthly" | "yearly"; priority: number }[] = [
+  { path: "/", changeFrequency: "weekly", priority: 1 },
+  { path: "/pricing", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/about", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/blog/top-50-dsa-interview-questions", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/blog/what-is-mockqube", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/contact", changeFrequency: "yearly", priority: 0.4 },
+  { path: "/terms", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/privacy-policy", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/refund-policy", changeFrequency: "yearly", priority: 0.3 },
+];
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
-
-  // Static marketing routes
-  const staticRoutes: MetadataRoute.Sitemap = [
-    { url: `${base}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
-    { url: `${base}/interview`, lastModified: now },
-    { url: `${base}/start-interview`, lastModified: now },
-    { url: `${base}/about`, lastModified: now },
-    { url: `${base}/terms`, lastModified: now },
-    { url: `${base}/pricing`, lastModified: now },
-    { url: `${base}/history`, lastModified: now },
-    { url: `${base}/blog/what-is-mockqube`, lastModified: now },
-  ];
-
-  // OPTIONAL: add dynamic routes (e.g., blog posts, docs, etc.)
-  // const posts = await getPostSlugs(); // your own data source
-  // const postEntries = posts.map(p => ({
-  //   url: `${base}/blog/${p.slug}`,
-  //   lastModified: p.updatedAt ? new Date(p.updatedAt) : now,
-  // }));
-  // return [...staticRoutes, ...postEntries];
-
-  return staticRoutes;
+// No lastModified on purpose: stamping every page with "now" on each request tells crawlers nothing and
+// teaches them to ignore the field. Add real dates per page when a page has one.
+export default function sitemap(): MetadataRoute.Sitemap {
+  return pages.map((p) => ({ url: `${SITE_URL}${p.path === "/" ? "" : p.path}`, changeFrequency: p.changeFrequency, priority: p.priority }));
 }

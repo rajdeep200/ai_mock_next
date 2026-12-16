@@ -1,6 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { bricolage, figtree } from "@/lib/fonts";
 import "./home.css";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 import HomeHeader from "@/component/home/HomeHeader";
 import HomeFooter from "@/component/home/HomeFooter";
 import StartCard from "@/component/home/StartCard";

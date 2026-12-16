@@ -6,7 +6,6 @@ export const metadata = {
         default: 'MockQube Blog',
         template: '%s | MockQube Blog',
     },
-    alternates: { types: { 'application/rss+xml': [{ url: '/rss.xml', title: 'MockQube RSS' }] } },
 };
 
 

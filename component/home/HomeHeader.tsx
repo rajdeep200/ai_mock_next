@@ -25,6 +25,7 @@ export default function HomeHeader() {
             <Link href="/start-interview" className="btn" data-track="cta_click" data-track-where="header">Start free</Link>
           </SignedOut>
           <SignedIn>
+            <Link href="/dashboard" className="nav-dash" data-track="cta_click" data-track-where="header_dashboard">Dashboard</Link>
             <Link href="/start-interview" className="btn" data-track="cta_click" data-track-where="header_signed_in">Start session</Link>
             <UserButton />
           </SignedIn>

@@ -47,7 +47,7 @@ html:has(.mq){scroll-behavior:smooth}
 .mq nav.main a:not(.btn)::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:2px;background:var(--cobalt);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease-out)}
 .mq nav.main a:not(.btn):hover::after{transform:scaleX(1)}
 .mq nav.main .btn{min-height:44px;padding:0 22px}
-@media(max-width:860px){.mq nav.main a:not(.btn){display:none}}
+@media(max-width:860px){.mq nav.main a:not(.btn){display:none}.mq nav.main a.nav-dash{display:inline-block}}
 .mq .hero{position:relative;background:linear-gradient(100deg,var(--paper-2),var(--paper));overflow:hidden}
 .mq .hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:40px;min-height:calc(100vh - 72px);min-height:calc(100svh - 72px);max-height:900px;padding-top:24px;padding-bottom:32px}
 .mq .hero h1{font-size:clamp(40px,min(6.4vw,8.6vh),92px)}

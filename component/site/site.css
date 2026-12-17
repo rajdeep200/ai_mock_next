@@ -239,6 +239,10 @@ html:has(.mqw){scroll-behavior:smooth;scroll-padding-top:96px}
 .mqw .post-body summary::after{content:"+";font-weight:400;font-size:24px;line-height:1}
 .mqw .post-body details[open] summary::after{content:"\2212"}
 .mqw .post-body details p{margin:0 0 18px}
+.mqw .post-body table{width:100%;margin-top:18px;border-collapse:separate;border-spacing:0;font-size:15.5px;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.mqw .post-body th,.mqw .post-body td{text-align:left;padding:10px 16px;border-bottom:1px solid var(--line);color:#3C3A33}
+.mqw .post-body th{background:var(--paper-2);font:600 14px var(--display);color:var(--ink)}
+.mqw .post-body tr:last-child td{border-bottom:0}
 .mqw .post-more{max-width:980px;margin:0 0 clamp(20px,3vw,32px);font-size:15px;color:var(--ink-2)}
 .mqw .post-more a{color:var(--cobalt);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .mqw .post-body .callout ol{list-style:decimal;display:block;columns:2;column-gap:36px;padding-left:22px}

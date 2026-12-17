@@ -32,6 +32,15 @@ type Post = {
 // Newest first.
 const POSTS: Post[] = [
     {
+        slug: "binary-search-beginners-guide",
+        tag: "DSA guide",
+        title: "Binary Search for Beginners: Code, Bugs and Variants",
+        blurb:
+            "Binary search from scratch: tested code, the three bugs behind infinite loops, first/last occurrence, rotated arrays, and practice problems.",
+        meta: "~14 min read · Dec 17, 2026",
+        cover: "/blog/binary-search-beginners-guide/opengraph-image",
+    },
+    {
         slug: "ai-assisted-coding-interview-prep",
         tag: "Interview news",
         title: "Google’s AI-Assisted Coding Interview: How to Prepare",

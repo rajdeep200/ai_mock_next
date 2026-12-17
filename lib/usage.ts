@@ -1,17 +1,17 @@
 // lib/usage.ts
-import { effectivePlanId, monthKey, PLANS } from "./plans";
+import { effectivePlanId, isTrialPlan, monthKey, PLANS } from "./plans";
 import { Usage } from "@/models/Usage";
 import { User } from "@/models/User";
 
 type PlanKey = keyof typeof PLANS;
 
 // Narrow the shape we read from User when using lean()
-type UserLean = { plan?: string; planRenewsAt?: Date | null } | null;
+type UserLean = { plan?: string; planRenewsAt?: Date | null; subscriptionId?: string | null } | null;
 
 export async function getUserPlan(userId: string) {
   // Only fetch the plan fields and type the lean() result
   const user = await User.findOne({ clerkId: userId })
-    .select("plan planRenewsAt")
+    .select("plan planRenewsAt subscriptionId")
     .lean<UserLean>();
 
   // A paid plan past its end date counts as Free; unknown plan ids fall back to Free too
@@ -20,6 +20,8 @@ export async function getUserPlan(userId: string) {
   return {
     planId,
     plan: PLANS[planId],
+    // on Pro through an invite or referral, without having paid
+    isTrial: isTrialPlan(user),
     // when the current paid pass ends (null for Free or a pass without an end date)
     renewsAt: planId === "free" ? null : user?.planRenewsAt ?? null,
   };

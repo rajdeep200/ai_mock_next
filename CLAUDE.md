@@ -307,7 +307,8 @@ model from `usage.scoreModel`, Polly standard at $4/M chars). Edit prices in `li
 - **Invite redemption** only allows users whose raw `plan` is `free` with no `subscriptionId`, so an expired trial
   user (still `plan: "pro"` in the DB) can't redeem another invite. The admin invite route ignores `campaign`/`notes`
   (not saved) and `NEXT_PUBLIC_APP_URL` has a trailing slash in `.env`, so route-built links get a double slash.
-- **Buying during a trial**: buying Pro extends from the trial end (trial days are kept); buying Starter is blocked
+- **Buying during a trial**: a trial is `isTrialPlan(user)` (`lib/plans.ts`; exposed as `isTrial` by `/api/plan`). Trial users can buy Pro
+  at any time (the 7-day renewal window applies to paid passes only) and it extends from the trial end (trial days are kept); buying Starter is blocked
   (`LOWER_PLAN`) until the trial ends.
 - **Admin auth** (`lib/authz.ts`) compares the bearer token with `==`, not a constant-time compare.
 - Several server routes read env with a trailing `!` and fail at request time if unset (`lib/mongodb.ts`,

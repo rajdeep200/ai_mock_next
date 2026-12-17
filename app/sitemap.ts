@@ -9,6 +9,7 @@ const pages: { path: string; changeFrequency: "weekly" | "monthly" | "yearly"; p
   { path: "/pricing", changeFrequency: "monthly", priority: 0.8 },
   { path: "/about", changeFrequency: "monthly", priority: 0.6 },
   { path: "/blog", changeFrequency: "weekly", priority: 0.7 },
+  { path: "/blog/binary-search-beginners-guide", changeFrequency: "monthly", priority: 0.7 },
   { path: "/blog/ai-assisted-coding-interview-prep", changeFrequency: "monthly", priority: 0.7 },
   { path: "/blog/top-50-dsa-interview-questions", changeFrequency: "monthly", priority: 0.7 },
   { path: "/blog/what-is-mockqube", changeFrequency: "monthly", priority: 0.7 },

@@ -28,7 +28,7 @@ function Callout({ title, children }: { title: string; children: React.ReactNode
 
 /** ─────────── SEO metadata ─────────── */
 export const metadata: Metadata = {
-  title: "Top 50 Most Common DSA Interview Questions & Patterns",
+  title: "Top 50 DSA Interview Questions & Patterns (2027)",
   description:
     "A practical, pattern-first guide to the 50 most common DSA interview questions—complete with Big-O hints, code snippets, rubrics, and a 7-day study plan.",
   keywords: [
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "article",
     url: "https://www.mockqube.com/blog/top-50-dsa-interview-questions",
-    title: "Top 50 Most Common DSA Interview Questions & Patterns",
+    title: "Top 50 DSA Interview Questions & Patterns (2027)",
     description:
       "Pattern-first list of the 50 most common DSA interview questions—plus Big-O hints, code, rubrics, and a 7-day plan.",
     images: [
@@ -60,7 +60,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Top 50 Most Common DSA Interview Questions & Patterns",
+    title: "Top 50 DSA Interview Questions & Patterns (2027)",
     description:
       "Pattern-first list of the 50 most common DSA interview questions—plus Big-O hints, code, rubrics, and a 7-day plan.",
     images: ["https://www.mockqube.com/mockqubelogo.png"],
@@ -80,14 +80,15 @@ const FAQ: { q: string; a: string }[] = [
 
 /** ─────────── Page ─────────── */
 export default function Page() {
-  const updated = "2025-09-14";
+  const published = "2025-09-14";
+  const updated = "2026-12-17";
 
   return (
     <PostLayout
-      title="Top 50 Most Common DSA Interview Questions & Patterns"
+      title="Top 50 DSA Interview Questions & Patterns (2027)"
       tag="DSA guide"
       dateISO={updated}
-      dateLabel="Updated Sep 14, 2025"
+      dateLabel="Updated Dec 17, 2026"
       readTime="~12 min read"
       endWhere="blog_top50_end"
     >
@@ -113,10 +114,10 @@ export default function Page() {
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "BlogPosting",
-            headline: "Top 50 Most Common DSA Interview Questions & Patterns",
+            headline: "Top 50 DSA Interview Questions & Patterns (2027)",
             description:
               "A pattern-first guide to the 50 most common DSA interview questions with Big-O hints, code, rubrics, and a 7-day plan.",
-            datePublished: updated,
+            datePublished: published,
             dateModified: updated,
             author: { "@type": "Organization", name: "MockQube" },
             publisher: {
@@ -145,7 +146,7 @@ export default function Page() {
               {
                 "@type": "ListItem",
                 position: 3,
-                name: "Top 50 Most Common DSA Interview Questions & Patterns",
+                name: "Top 50 DSA Interview Questions & Patterns (2027)",
               },
             ],
           }),
@@ -611,6 +612,10 @@ function findKthLargest(nums:number[], k:number): number {
 
       <p className="muted">
         Continue learning:{" "}
+        <a href="/blog/ai-assisted-coding-interview-prep">
+          Preparing for an AI-assisted coding interview
+        </a>{" "}
+        ·{" "}
         <a href="/blog/what-is-mockqube">
           What is MockQube
         </a>{" "}

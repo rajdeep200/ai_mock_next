@@ -12,7 +12,8 @@ import { track } from "@/lib/analytics/client";
 type PlanResp = {
   plan: { id: PlanId; label: string; monthlyInterviewCap: number; maxMinutesPerInterview: number };
   usage: { interviewsCount: number; month: string };
-  renewsAt?: string | null; // when the current paid pass ends
+  renewsAt?: string | null; // when the current pass or trial ends
+  isTrial?: boolean; // on the plan through an invite or referral, not a purchase
 };
 
 type UserLite = { name?: string; phone?: string };
@@ -177,6 +178,9 @@ export default function PricingClient() {
   const daysLeft = info?.renewsAt ? Math.ceil((new Date(info.renewsAt).getTime() - Date.now()) / 86_400_000) : null;
   const canRenew = daysLeft !== null && daysLeft <= RENEW_WINDOW_DAYS;
 
+  const trial = signedIn && !!info?.isTrial;
+  const trialBadge = daysLeft === 1 ? "Free trial · 1 day left" : `Free trial · ${daysLeft} days left`;
+
   const upgradeCta = (id: Paid, label: string) => {
     if (!signedIn) {
       return (
@@ -185,6 +189,22 @@ export default function PricingClient() {
         </SignInButton>
       );
     }
+    // A trial user hasn't bought anything yet: they can buy this plan at any time, and there is nothing to "renew".
+    if (trial && current === id) {
+      return (
+        <>
+          {phoneMissing ? (
+            <button className="btn" type="button" onClick={() => setShowPhoneModal(true)}>Add phone to get {PLANS[id].label}<Arrow /></button>
+          ) : (
+            <button className="btn" type="button" disabled={loadingPlan !== null} onClick={() => handleUpgrade(id)}>
+              {loadingPlan === id ? "Redirecting…" : <>Get {PLANS[id].label}, ₹999<Arrow /></>}
+            </button>
+          )}
+          <small style={{ display: "block", marginTop: 10, textAlign: "center", opacity: 0.8 }}>Your trial days are added on top</small>
+        </>
+      );
+    }
+    if (trial && current && PLAN_RANK[id] < PLAN_RANK[current]) return <button className="btn" disabled>Available after your trial ends</button>;
     // A pass can be renewed in its last few days; a lower plan can't be bought while a higher one is active.
     if (current === id && !canRenew) return <button className="btn" disabled>{endsOn ? `Active until ${endsOn}` : "Current plan"}</button>;
     if (current && PLAN_RANK[id] < PLAN_RANK[current]) return <button className="btn" disabled>Included in your plan</button>;
@@ -217,7 +237,7 @@ export default function PricingClient() {
                   <span className="ring" style={{ ["--used" as string]: pct }} aria-hidden="true">
                     <i>{used}/{limit}</i>
                   </span>
-                  <small>Current plan · {info.plan.label}{endsOn ? ` · until ${endsOn}` : ""}</small>
+                  <small>{trial ? "Free trial" : "Current plan"} · {info.plan.label}{endsOn ? ` · until ${endsOn}` : ""}</small>
                   <strong>{used} of {limit} interviews used</strong>
                   <p>Usage for <b>{info.usage.month}</b>. Level up for longer sessions.</p>
                 </div>
@@ -275,7 +295,7 @@ export default function PricingClient() {
                   price="₹999"
                   features={FEATURES.pro}
                   current={current === "pro"}
-                  badge={current === "pro" ? { kind: "current", label: "Current" } : { kind: "hot", label: "Most popular" }}
+                  badge={current === "pro" ? { kind: "current", label: trial ? trialBadge : "Current" } : { kind: "hot", label: "Most popular" }}
                   cta={upgradeCta("pro", "Upgrade to Pro")}
                 />
               </>

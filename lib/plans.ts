@@ -55,3 +55,14 @@ export function effectivePlanId(
   if (id !== 'free' && user?.planRenewsAt && new Date(user.planRenewsAt).getTime() <= now.getTime()) return 'free';
   return id;
 }
+
+/**
+ * A running free trial (admin invite or referral): a paid plan with an end date and no purchase behind it.
+ * Buying a pass sets `subscriptionId`; invites never do, and a referral grant to a lapsed payer clears it.
+ */
+export function isTrialPlan(
+  user: { plan?: string | null; planRenewsAt?: Date | string | null; subscriptionId?: string | null } | null | undefined,
+  now: Date = new Date()
+): boolean {
+  return effectivePlanId(user, now) !== 'free' && !!user?.planRenewsAt && !user.subscriptionId;
+}

@@ -14,6 +14,9 @@ export interface IUser extends Document {
   phone?: string;
   phoneVerified: false;
   phoneVerifiedAt?: Date;
+  referralCode?: string;
+  referralRewards?: number;
+  referralRevokedAt?: Date | null;
 }
 
 const UserSchema = new Schema<IUser>(
@@ -31,6 +34,11 @@ const UserSchema = new Schema<IUser>(
     phone: { type: String },
     phoneVerified: { type: Boolean, default: false },
     phoneVerifiedAt: { type: Date },
+
+    // Referral programme (see lib/referral.ts). The code is random and says nothing about the user.
+    referralCode: { type: String, unique: true, sparse: true },
+    referralRewards: { type: Number, default: 0 },
+    referralRevokedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

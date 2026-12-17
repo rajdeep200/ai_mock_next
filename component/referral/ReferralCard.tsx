@@ -66,7 +66,7 @@ export default function ReferralCard({ where, heading }: { where: "dashboard" | 
   return (
     <section className="rfc" aria-label="Invite a friend">
       <span className="rfc-eyebrow"><i aria-hidden="true" />Invite a friend</span>
-      <h2>{heading ?? `Give a friend ${days} days of Pro`}</h2>
+      <h2 className="rfc-title">{heading ?? `Give a friend ${days} days of Pro`}</h2>
       <p className="rfc-sub">
         They get {days} days of Pro when they sign up. You get {days} days of Pro when they finish their first scored interview.
       </p>

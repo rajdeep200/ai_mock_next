@@ -1,0 +1,10 @@
+/* Thin progress bar at the very top while a page is loading after a link click */
+.navp{position:fixed;top:0;left:0;right:0;height:3px;z-index:99999;pointer-events:none;opacity:0;transition:opacity .25s ease}
+.navp.on,.navp.done{opacity:1}
+.navp i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2B3AF0,#7A5CF0 60%,#FFB43A);border-radius:0 3px 3px 0;box-shadow:0 0 10px rgba(43,58,240,.5)}
+.navp.on i{width:85%;transition:width 9s cubic-bezier(.1,.8,.2,1)}
+.navp.done i{width:100%;transition:width .2s ease-out}
+.navp.done{opacity:0;transition:opacity .35s .15s ease}
+html.navp-busy,html.navp-busy a{cursor:progress}
+.navp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){.navp.on i{transition:none;width:60%}}

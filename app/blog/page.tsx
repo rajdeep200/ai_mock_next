@@ -43,10 +43,10 @@ const POSTS: Post[] = [
     {
         slug: "top-50-dsa-interview-questions",
         tag: "DSA guide",
-        title: "Top 50 Most Common DSA Interview Questions & Patterns",
+        title: "Top 50 DSA Interview Questions & Patterns (2027)",
         blurb:
             "Pattern-first list of the 50 most common DSA interview questions, with Big-O hints, code, an evaluation rubric and a 7-day practice plan.",
-        meta: "~12 min read · Updated Sep 14, 2025",
+        meta: "~12 min read · Updated Dec 17, 2026",
     },
     {
         slug: "what-is-mockqube",

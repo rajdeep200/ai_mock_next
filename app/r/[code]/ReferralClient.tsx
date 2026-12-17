@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { SignUpButton, SignInButton, useAuth } from "@clerk/nextjs";
 import { PLANS } from "@/lib/plans";
-import { REFERRAL_COOKIE, REFERRAL_COOKIE_DAYS, REFERRAL_DAYS } from "@/lib/referral";
+import { REFERRAL_COOKIE, REFERRAL_COOKIE_DAYS, REFERRAL_DAYS } from "@/lib/referral-constants";
 
 const AFTER_SIGN_UP = "/home";
 

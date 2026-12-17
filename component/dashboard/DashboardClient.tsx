@@ -12,6 +12,7 @@ import {
 import { Arrow } from "@/component/home/icons";
 import { SkillRadar, TrendChart } from "./charts";
 import TrialBanner from "./TrialBanner";
+import ReferralCard from "@/component/referral/ReferralCard";
 
 // ---------- helpers ----------
 const fmtDate = (iso: string, long = false) =>
@@ -433,6 +434,11 @@ export default function DashboardClient({ data }: { data: DashboardData }) {
             </>
           )}
         </Reveal>
+      </section>
+
+      {/* 7. invite a friend */}
+      <section className="blk">
+        <ReferralCard where="dashboard" />
       </section>
     </div>
   );

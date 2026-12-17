@@ -5,13 +5,10 @@ import { randomInt } from "crypto";
 import { effectivePlanId, type PlanId } from "@/lib/plans";
 import { SITE_URL } from "@/lib/site";
 
-/** Days of Pro the friend gets on sign-up, and days the referrer earns when the friend finishes a scored interview. */
-export const REFERRAL_DAYS = 7;
+export { REFERRAL_DAYS, REFERRAL_COOKIE, REFERRAL_COOKIE_DAYS } from "@/lib/referral-constants";
+import { REFERRAL_DAYS } from "@/lib/referral-constants";
 /** A referrer is rewarded for at most this many friends (4 x 7 = 28 days). */
 export const MAX_REFERRAL_REWARDS = 4;
-/** Cookie that carries the code from /r/<code> through sign-up (including the Google redirect). */
-export const REFERRAL_COOKIE = "mq_ref";
-export const REFERRAL_COOKIE_DAYS = 30;
 
 /** Global off switch: REFERRALS_DISABLED=1 stops new attributions and rewards (qualified friends wait). */
 export const referralsDisabled = () => process.env.REFERRALS_DISABLED === "1";

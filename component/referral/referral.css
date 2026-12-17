@@ -1,0 +1,22 @@
+/* "Invite a friend" card, used on the dashboard and the feedback report. Self-contained (no page scope) so it looks the same in both. */
+.rfc{background:#fff;border:1px solid #E3DDD3;border-radius:28px;padding:clamp(20px,3vw,30px);color:#16150F;font-family:var(--font-figtree),system-ui,sans-serif;line-height:1.5}
+.rfc *{box-sizing:border-box}
+.rfc-eyebrow{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:#2B3AF0}
+.rfc-eyebrow i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.rfc h2{font-family:var(--font-bricolage),system-ui,sans-serif;font-size:clamp(24px,3vw,30px);font-weight:700;line-height:1.1;letter-spacing:-.02em;margin:8px 0 6px}
+.rfc-sub{color:#5C5850;font-size:16px;margin:0 0 16px}
+.rfc-row{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.rfc-link{flex:1 1 260px;min-width:0;display:flex;align-items:center;padding:0 16px;min-height:46px;border:1px solid #E3DDD3;border-radius:999px;background:#FBF9F6;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rfc-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;border:0;cursor:pointer;font:inherit;font-weight:600;font-size:15px;text-decoration:none;background:#2B3AF0;color:#fff;white-space:nowrap}
+.rfc-btn:hover{background:#1B26B8}
+.rfc-btn.ghost{background:transparent;color:#16150F;border:1.5px solid #16150F}
+.rfc-btn.ghost:hover{background:#16150F;color:#F4F0EA}
+.rfc-btn:focus-visible{outline:3px solid #2B3AF0;outline-offset:3px}
+.rfc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 0}
+.rfc-stat{background:#FBF9F6;border:1px solid #E3DDD3;border-radius:18px;padding:12px 14px}
+.rfc-stat b{display:block;font-family:var(--font-bricolage),system-ui,sans-serif;font-size:26px;line-height:1.1}
+.rfc-stat span{font-size:13.5px;color:#5C5850}
+.rfc-note{margin:14px 0 0;font-size:14px;color:#5C5850}
+.rfc-note.warn{color:#8E2A16}
+.rfc-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:640px){.rfc-stats{grid-template-columns:repeat(2,1fr)}}

@@ -8,6 +8,8 @@ import "./feedback.css";
 import AppHeader from "@/component/home/AppHeader";
 import HomeFooter from "@/component/home/HomeFooter";
 import ShareCard from "@/component/feedback/ShareCard";
+import ReferralCard from "@/component/referral/ReferralCard";
+import { REFERRAL_DAYS } from "@/lib/referral-constants";
 import { Arrow } from "@/component/home/icons";
 
 export const dynamic = "force-dynamic";
@@ -266,6 +268,13 @@ function FeedbackInner() {
               )}
             </div>
           </div>
+
+          {/* Only after a scored interview: that is the moment the report is worth sharing */}
+          {score !== null && (
+            <div style={{ marginTop: 28 }}>
+              <ReferralCard where="feedback" heading={`Know someone preparing? Send them ${REFERRAL_DAYS} days of Pro`} />
+            </div>
+          )}
 
           <p className="foot">Your feedback helps improve question quality, pacing and hints.</p>
         </div>

@@ -4,6 +4,7 @@ import { geistSans, geistMono } from "@/lib/fonts";
 import "./globals.css";
 import Header from "@/component/Header";
 import RegisterUser from "@/component/RegisterUser";
+import NavProgress from "@/component/NavProgress";
 import Footer from "@/component/Footer";
 import HideOnHome from "@/component/ChromeGate";
 import PlanBanner from "@/component/PlanBanner";
@@ -71,6 +72,7 @@ export default function RootLayout({
             {/* Global footer */}
             <HideOnHome><Footer /></HideOnHome>
           </div>
+          <NavProgress />
           <Analytics />
           <PostHogProvider />
           <script

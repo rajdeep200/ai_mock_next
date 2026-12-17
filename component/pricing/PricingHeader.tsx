@@ -14,7 +14,7 @@ export default function PricingHeader() {
           MockQube
         </Link>
         <nav className="main" aria-label="Main">
-          <Link href="/dashboard">Home</Link>
+          <Link href="/dashboard">Dashboard</Link>
           <Link href="/history">History</Link>
           <Link href="/pricing" className="on">Pricing</Link>
           <SignedOut>
